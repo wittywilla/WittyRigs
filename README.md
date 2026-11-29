@@ -23,15 +23,15 @@ It isn't part of, or made by, the Sunshine project.
 - **Game rigs.** An administrator adds a gaming PC running Sunshine (found on the network, or by its address) and pairs it once with a PIN. Its games become a games library on the server, so every access rule applies to them: library limits, age limits, and single games given to a Kids profile. A person plays one in the page, in the Moonlight app, or starts it on the PC to pick up with Resume (an Apple TV, say). It wakes a sleeping PC, ends what's running, and follows a PC to a new address.
 - **This server's own Sunshine.** Off until an administrator turns it on: it finds a separately installed Sunshine on the server's machine, in the usual places on Windows, macOS and Linux, and on the `PATH`, and offers its games as a library.
 
-It's a module of [module API 5](https://github.com/wittywilla/WittyMediaServer/blob/master/docs/MODULES-API5.md): it owns the whole feature. Its service answers its own routes at `/api/modules/wittyrigs/...` (`integration.json`), keeps its rigs in a database of its own, and asks the server only for what the server has: the libraries and items that hold each rig's games, who may see them, and the Moonlight host program. Its web part draws its screens in the browser, and its `sdui.json` pages (Game PCs, one PC, this server's Sunshine) are what every app draws, the Apple TV and Android TV apps included, with a remote: nothing on them needs typing.
+It's a module of module API 6, and it [owns its whole feature](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/docs/MODULES-API5.md). Its service answers its own routes at `/api/modules/wittyrigs/...` (`integration.json`), keeps its rigs in a database of its own, and asks the server only for what the server has: the libraries and items that hold each rig's games, who may see them, and the Moonlight host program. Its web part draws its screens in the browser, and its `sdui.json` pages (Game PCs, one PC, this server's Sunshine) are what every app draws, the Apple TV and Android TV apps included, with a remote: nothing on them needs typing.
 
 No games come with it, and you're responsible for what you host and who you let play it. How to use it is in **Help** inside WittyMediaServer: see Game PCs.
 
 ## How to get it
 
-An admin adds it from the module store inside WittyMediaServer: **Settings → Modules**, then **Browse the store**, then **Add** beside WittyRigs. This version carries module API 6, so it needs WittyMediaServer 0.9.0-alpha or later and works with nothing older. The range it fits is in `module.json`: 0.9.0-alpha through 0.9.x.
+An admin adds it from the module store inside WittyMediaServer: **Settings → Module store**, then **Browse**, then **Install** beside WittyRigs. This version carries module API 6, so it is for 0.9 servers; servers 0.8.x keep the 0.4.x line. The range it fits is in `module.json`: 0.9.0-alpha through 0.9.x.
 
-Adding it brings WittyCouch (with WittyCouch Host, the program that plays a PC's games in a page) and WittyPlay, whose games frame its pages sit in. WittyPlay has a known issue with the 0.8.x server, that its emulation isn't working yet: see [its README](https://github.com/wittywilla/WittyPlay#readme).
+Adding it brings WittyCouch (with WittyCouch Host, the program that plays a PC's games in a page) and WittyPlay, whose games frame its pages sit in. More about WittyPlay is in [its README](https://github.com/wittywilla/WittyPlay#readme).
 
 ## What it needs
 
@@ -83,7 +83,7 @@ npm install
 npm run build:bundle
 ```
 
-**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.8.1-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this repository's is item 7.4 (#9).
+**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this repository's is item 7.4 (#9).
 
 ## Licence
 
