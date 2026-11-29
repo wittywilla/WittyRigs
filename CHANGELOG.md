@@ -3,6 +3,12 @@
 What changed in WittyRigs, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
+## 0.5.0
+
+### What's new
+
+- **Made for WittyMediaServer 0.9.** Module API 6, built with WittyModule 0.6.0, for servers 0.9.0-alpha to 0.9.x. Servers 0.8.x keep the 0.4.x line.
+
 ## 0.4.4
 
 - **Nothing on the game PC pages slides under the top bar.** A backdrop, a section a link jumps to and the on-screen keyboard's side panel sit below the bar however tall it is, using the room the bar measures (`--bar-space`) instead of a fixed height. Older servers keep the old numbers.
