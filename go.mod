@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/wittywilla/wittycouch v0.3.0
 	github.com/wittywilla/wittymodule v0.6.0
-	modernc.org/sqlite v1.62.0
+	modernc.org/sqlite v1.63.0
 )
 
 require (
