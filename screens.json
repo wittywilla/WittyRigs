@@ -1,0 +1,572 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/sdui/9/module-ui.json",
+  "sdui": 9,
+  "module": "wittyrigs",
+  "theme": {
+    "label": "Game PCs",
+    "tokens": {
+      "accent": "#7F46B8"
+    }
+  },
+  "sources": [
+    {
+      "type": "wittyrigs.rigs",
+      "label": "Game PCs",
+      "description": "The gaming PCs running Sunshine this profile can see (those with a game it may play), each with how it's doing, opening its own page.",
+      "icon": "devices",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "Game PCs"
+    },
+    {
+      "type": "wittyrigs.rig",
+      "label": "A game PC",
+      "description": "One game PC: with part actions, what can be done to it now (wake it, end what's running, and for an administrator pairing, with the PIN to type into Sunshine); games, its games this profile may play; apps, for an administrator, everything it offers, each shown in its library or not.",
+      "icon": "devices",
+      "yields": [
+        "view",
+        "game"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "params": [
+        {
+          "name": "rig",
+          "type": "ref",
+          "label": "Game PC",
+          "help": "Its number, $item on its page.",
+          "required": false
+        },
+        {
+          "name": "library",
+          "type": "ref",
+          "label": "Library",
+          "help": "The PC's library, $library on its page.",
+          "required": false
+        },
+        {
+          "name": "part",
+          "type": "enum",
+          "label": "Which rows",
+          "default": "actions",
+          "options": [
+            {
+              "value": "actions",
+              "label": "What can be done"
+            },
+            {
+              "value": "games",
+              "label": "Its games"
+            },
+            {
+              "value": "apps",
+              "label": "Its apps (administrators)"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "label": "Games open",
+          "default": "play",
+          "options": [
+            {
+              "value": "play",
+              "label": "The player"
+            },
+            {
+              "value": "start",
+              "label": "Starts it on the PC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wittyrigs.found",
+      "label": "PCs on the network",
+      "description": "For an administrator: the PCs on this server's network that answer as Sunshine, each to add with one press. Nothing for anyone else.",
+      "icon": "search",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "On your network"
+    },
+    {
+      "type": "wittyrigs.local",
+      "label": "This server's Sunshine",
+      "description": "For an administrator: whether Sunshine is installed and running on this server, and a row to offer its games or stop. Nothing for anyone else.",
+      "icon": "settings",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "This server's Sunshine"
+    },
+    {
+      "type": "wittyrigs.play",
+      "label": "Ways to play a game",
+      "description": "What a device can do to play one game of a PC: play in the page, start it on the PC, and where to get Moonlight.",
+      "icon": "game",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "params": [
+        {
+          "name": "item",
+          "type": "ref",
+          "label": "Game",
+          "help": "The game's item, $item on its page.",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "label": "Device",
+          "default": "client",
+          "options": [
+            {
+              "value": "page",
+              "label": "A browser or desktop app"
+            },
+            {
+              "value": "client",
+              "label": "A phone, tablet or TV"
+            }
+          ]
+        },
+        {
+          "name": "os",
+          "type": "string",
+          "label": "System"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "op": "wittyrigs.rig.add",
+      "label": "Add",
+      "call": "rigsAdd",
+      "description": "Administrators: adds a PC found on the network (item: its address and port), which has to answer as Sunshine.",
+      "body": "{\"address\":\"{item}\"}"
+    },
+    {
+      "op": "wittyrigs.rig.wake",
+      "label": "Wake it",
+      "call": "rigsWake",
+      "description": "Sends a game PC (item: its number) the wake-up signal, for anyone who can see it."
+    },
+    {
+      "op": "wittyrigs.rig.quit",
+      "label": "End the game",
+      "call": "rigsQuit",
+      "description": "Ends what's running on a game PC (item: its number): an administrator, or whoever started it from here."
+    },
+    {
+      "op": "wittyrigs.rig.pair",
+      "label": "Pair",
+      "call": "rigsPair",
+      "description": "Administrators: starts pairing with a game PC (item: its number); the PIN to type into Sunshine on that PC is shown on its page."
+    },
+    {
+      "op": "wittyrigs.rig.pairCancel",
+      "label": "Stop pairing",
+      "call": "rigsPairCancel",
+      "description": "Administrators: stops waiting for a PIN from a game PC (item: its number)."
+    },
+    {
+      "op": "wittyrigs.rig.sync",
+      "label": "Read its games again",
+      "call": "rigsSync",
+      "description": "Administrators: reads a game PC's games again (item: its number)."
+    },
+    {
+      "op": "wittyrigs.rig.remove",
+      "label": "Remove",
+      "call": "rigsRemove",
+      "description": "Administrators: forgets a game PC (item: its number), its library and its games."
+    },
+    {
+      "op": "wittyrigs.app.show",
+      "label": "Show it",
+      "call": "rigsAppShown",
+      "description": "Administrators: puts one of a game PC's apps (item: the PC's number; params.app: the app's) in its library.",
+      "body": "{\"app\":\"{app}\",\"shown\":true}",
+      "params": [
+        {
+          "name": "app",
+          "type": "int",
+          "label": "App",
+          "required": true
+        }
+      ]
+    },
+    {
+      "op": "wittyrigs.app.hide",
+      "label": "Hide it",
+      "call": "rigsAppShown",
+      "description": "Administrators: takes one of a game PC's apps (item: the PC's number; params.app: the app's) out of its library.",
+      "body": "{\"app\":\"{app}\",\"shown\":false}",
+      "params": [
+        {
+          "name": "app",
+          "type": "int",
+          "label": "App",
+          "required": true
+        }
+      ]
+    },
+    {
+      "op": "wittyrigs.game.start",
+      "label": "Start it on the PC",
+      "call": "rigsStart",
+      "description": "Starts a game on its PC (item: the game's ID), to pick up in Moonlight with Resume."
+    },
+    {
+      "op": "wittyrigs.local.on",
+      "label": "Offer this server's games",
+      "call": "rigsLocalSet",
+      "description": "Administrators: offers the Sunshine on this server as a game PC.",
+      "body": "{\"enabled\":true}"
+    },
+    {
+      "op": "wittyrigs.local.off",
+      "label": "Stop offering them",
+      "call": "rigsLocalSet",
+      "description": "Administrators: stops offering the Sunshine on this server, and takes its library away.",
+      "body": "{\"enabled\":false}"
+    }
+  ],
+  "navigation": [
+    {
+      "id": "wittyrigs",
+      "label": "Game PCs",
+      "icon": "devices",
+      "type": "page",
+      "page": "wittyrigs",
+      "placement": {
+        "desktop": "more",
+        "phone": "more",
+        "tablet": "more",
+        "tv": "more",
+        "web": "more"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "wittyrigs",
+      "kind": "custom",
+      "title": "Game PCs",
+      "icon": "devices",
+      "scope": "wittyrigs",
+      "description": "Game PCs on every app: the gaming PCs this profile can see, and for an administrator the PCs on the network to add and this server's own Sunshine.",
+      "sections": [
+        {
+          "id": "rigs",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "No game PCs here yet. An administrator adds a gaming PC running Sunshine; its games become a library.",
+            "focusable": true,
+            "title": "Game PCs"
+          },
+          "source": {
+            "type": "wittyrigs.rigs"
+          }
+        },
+        {
+          "id": "found",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "No other PC on this network answers as Sunshine. Start Sunshine on the PC, or add it by its address in a browser.",
+            "focusable": true,
+            "title": "On your network"
+          },
+          "source": {
+            "type": "wittyrigs.found"
+          },
+          "when": {
+            "admin": true
+          }
+        },
+        {
+          "id": "more",
+          "component": "List",
+          "props": {
+            "title": "This server"
+          },
+          "when": {
+            "admin": true
+          },
+          "children": [
+            {
+              "id": "local",
+              "component": "ListItem",
+              "props": {
+                "icon": "settings",
+                "subtitle": "Host demanding games on this server's own hardware",
+                "title": "This server's own Sunshine",
+                "to": "/page/wittyrigs-local"
+              }
+            }
+          ]
+        },
+        {
+          "id": "manage",
+          "component": "NativeView",
+          "props": {
+            "view": "wittyrigs.manage",
+            "fallback": false
+          },
+          "when": {
+            "admin": true,
+            "platform": [
+              "web",
+              "desktop"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-rig",
+      "kind": "custom",
+      "title": "{name}",
+      "icon": "devices",
+      "scope": "wittyrigs",
+      "description": "One game PC on every app: wake it, end what's running, start one of its games, and for an administrator pair it and choose which of its apps are games. Opened with ?item=<its library>&name=<its name>.",
+      "sections": [
+        {
+          "id": "actions",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "This PC isn't here.",
+            "focusable": true,
+            "title": ""
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "actions",
+            "library": "$item"
+          }
+        },
+        {
+          "id": "games-play",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "No games of this PC's for you here.",
+            "focusable": true,
+            "title": "Games"
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "games",
+            "mode": "play",
+            "library": "$item"
+          },
+          "when": {
+            "platform": [
+              "web",
+              "desktop"
+            ]
+          }
+        },
+        {
+          "id": "games-start",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "No games of this PC's for you here.",
+            "focusable": true,
+            "title": "Games"
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "games",
+            "mode": "start",
+            "library": "$item"
+          },
+          "when": {
+            "platform": [
+              "ios",
+              "android",
+              "tvos",
+              "androidtv",
+              "visionos",
+              "quest"
+            ]
+          }
+        },
+        {
+          "id": "apps",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "This PC hasn't said what it offers yet. Pair it first.",
+            "focusable": true,
+            "title": "In its library"
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "apps",
+            "library": "$item"
+          },
+          "when": {
+            "admin": true
+          }
+        },
+        {
+          "id": "others",
+          "component": "Notice",
+          "props": {
+            "text": "Starting a game here runs it on the PC; then open Moonlight, choose the PC and the game, and Resume.",
+            "tone": "info"
+          },
+          "when": {
+            "admin": false
+          }
+        },
+        {
+          "id": "manage",
+          "component": "NativeView",
+          "props": {
+            "view": "wittyrigs.manage",
+            "fallback": false,
+            "library": "$item"
+          },
+          "when": {
+            "admin": true,
+            "platform": [
+              "web",
+              "desktop"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-local",
+      "kind": "custom",
+      "title": "This server's Sunshine",
+      "icon": "settings",
+      "scope": "wittyrigs",
+      "description": "For an administrator: offer the Sunshine installed on this server as a game PC.",
+      "sections": [
+        {
+          "id": "local",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Only administrators can change this.",
+            "focusable": true,
+            "title": ""
+          },
+          "source": {
+            "type": "wittyrigs.local"
+          },
+          "when": {
+            "admin": true
+          }
+        },
+        {
+          "id": "info",
+          "component": "Notice",
+          "props": {
+            "text": "Sunshine is a separate free program (GPL-3.0). WittyRigs doesn't include it: it only looks for it, and offers its games when you ask.",
+            "tone": "info"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-play",
+      "kind": "custom",
+      "title": "{name}",
+      "icon": "game",
+      "scope": "wittyrigs",
+      "frame": "fullscreen",
+      "description": "Plays one game of a game PC in the page. Opened with ?item=<the game's item>&name=<its title>.",
+      "sections": [
+        {
+          "id": "player",
+          "component": "NativeView",
+          "props": {
+            "view": "wittyrigs.play",
+            "fallback": false,
+            "item": "$item",
+            "title": "$name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-game",
+      "kind": "custom",
+      "title": "Play",
+      "icon": "game",
+      "scope": "wittyrigs",
+      "description": "The ways to play a game of a game PC: in the page where a page can, starting it on the PC to pick up in Moonlight, and where to get Moonlight. Opened with ?item=<the game's item>.",
+      "sections": [
+        {
+          "id": "play-page",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Nothing here plays this game.",
+            "focusable": true,
+            "title": "Play"
+          },
+          "source": {
+            "type": "wittyrigs.play",
+            "item": "$item",
+            "mode": "page"
+          },
+          "when": {
+            "platform": [
+              "web",
+              "desktop"
+            ]
+          }
+        },
+        {
+          "id": "play-client",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Nothing here plays this game.",
+            "focusable": true,
+            "title": "Play"
+          },
+          "source": {
+            "type": "wittyrigs.play",
+            "item": "$item",
+            "mode": "client"
+          },
+          "when": {
+            "platform": [
+              "ios",
+              "android",
+              "tvos",
+              "androidtv",
+              "visionos",
+              "quest"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

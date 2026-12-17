@@ -194,16 +194,17 @@ async fn apps(cx: Cx, Path(id): Path<String>) -> Result<Response, Fail> {
 #[derive(Deserialize, Default)]
 struct ShownBody {
     #[serde(default)]
+    app: i64,
+    #[serde(default)]
     shown: bool,
 }
 
-async fn app_shown(cx: Cx, Path((id, app)): Path<(String, String)>, body: Bytes) -> Result<Response, Fail> {
+async fn app_shown(cx: Cx, Path(id): Path<String>, body: Bytes) -> Result<Response, Fail> {
     let (a, who, h) = gate(&cx).await?;
     crate::rigs::admin(&who)?;
     let rig = a.rig_for(&who, &h, &id).await?;
-    let app: i64 = app.parse().map_err(|_| Fail::new(400, "bad app"))?;
     let b: ShownBody = parse(&body, 1024)?;
-    Ok(reply(200, &a.show_app(&h, rig.id, app, b.shown).await?))
+    Ok(reply(200, &a.show_app(&h, rig.id, b.app, b.shown).await?))
 }
 
 async fn wake(cx: Cx, Path(id): Path<String>) -> Result<Response, Fail> {
@@ -291,8 +292,7 @@ pub fn router() -> Router {
         .route("/rigs/{id}/pair", post(pair).get(pair_status).delete(pair_cancel))
         .route("/rigs/{id}/devices", post(device))
         .route("/rigs/{id}/sync", post(sync))
-        .route("/rigs/{id}/apps", get(apps))
-        .route("/rigs/{id}/apps/{app}", put(app_shown))
+        .route("/rigs/{id}/apps", get(apps).post(app_shown))
         .route("/rigs/{id}/wake", post(wake))
         .route("/rigs/{id}/quit", post(quit))
         .route("/games/{id}/play", post(play))

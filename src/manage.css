@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 WittyWilla and contributors */
+:root { color-scheme: dark light; }
+html[data-mode='light'] { --mg-fg: #1b1b1f; --mg-bg: transparent; --mg-line: #0003; }
+html, body { margin: 0; background: transparent; }
+body { font: 15px/1.45 system-ui, sans-serif; color: var(--mg-fg, var(--text, #e8e8ee)); }
+.mg-root { padding: 4px 2px 12px; }
+.mg-root h2 { font-size: 1.05em; margin: 8px 0; }
+.mg-root form { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.mg-root label { display: grid; gap: 4px; flex: 1 1 14em; }
+.mg-root input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--mg-line, #fff3); background: transparent; color: inherit; min-height: 40px; }
+.mg-root button { font: inherit; padding: 8px 14px; min-height: 40px; border-radius: 8px; border: 1px solid var(--mg-line, #fff3); background: var(--accent, #7f46b8); color: #fff; cursor: pointer; }
+.mg-root button:disabled { opacity: 0.55; cursor: default; }
+.mg-root ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.mg-root li { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.mg-root a { color: inherit; }
+.mg-root summary { cursor: pointer; padding: 6px 0; }
+.mg-note { opacity: 0.7; }
+.mg-error { color: #ff6b6b; }
+:focus-visible { outline: 2px solid var(--accent, #7f46b8); outline-offset: 2px; }
+.mg-rig { border-top: 1px solid var(--mg-line, #fff3); margin-top: 12px; padding-top: 4px; }
+.mg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mg-pin { font-size: 1.4em; letter-spacing: 0.15em; }

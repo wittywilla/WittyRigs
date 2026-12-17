@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "maxStreams": {
+      "type": "integer",
+      "title": "Streams at once",
+      "description": "How many games this server streams at the same time, in all.",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 16
+    },
+    "udpPort": {
+      "type": "integer",
+      "title": "UDP port",
+      "description": "0: any free port. Choose one to forward on your router, or to publish from a container.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "publicIp": {
+      "type": "string",
+      "title": "This server's public address",
+      "description": "Told to browsers away from home as a place to reach this server. Empty: only its own network addresses.",
+      "default": "",
+      "maxLength": 100
+    },
+    "stun": {
+      "type": "string",
+      "title": "STUN server",
+      "description": "To find this server's address as the internet sees it. Empty: nothing leaves your network.",
+      "default": "",
+      "maxLength": 300
+    }
+  }
+}

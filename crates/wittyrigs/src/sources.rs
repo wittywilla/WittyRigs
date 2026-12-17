@@ -149,7 +149,7 @@ fn param(req: &SourceRequest, k: &str) -> String {
 
 fn rig_row(v: &RigView) -> Row {
     let mut r = trailing(row(&v.id.to_string(), &v.name, &line(v), "devices"), state_label(&v.state));
-    r.insert("route".into(), json!(format!("/page/{PAGE_RIG}?item={}&name={}", v.id, escape(&v.name))));
+    r.insert("route".into(), json!(format!("/page/{PAGE_RIG}?item={}&name={}", escape(&v.library_id), escape(&v.name))));
     r
 }
 
