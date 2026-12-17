@@ -204,10 +204,7 @@ impl App {
             .map(|f| {
                 let addr = if f.port != 0 && f.port != DEFAULT_PORT { format!("{}:{}", f.address, f.port) } else { f.address.clone() };
                 let mut r = trailing(row(&format!("found-{addr}"), &f.name, &format!("Sunshine {}", f.version), "plus"), "Add");
-                r.insert(
-                    "action".into(),
-                    json!({ "type": "command", "op": CMD_ADD, "item": addr, "params": { "address": addr } }),
-                );
+                r.insert("action".into(), json!({ "type": "command", "op": CMD_ADD, "item": addr, "params": { "address": addr } }));
                 r
             })
             .collect()
@@ -216,12 +213,8 @@ impl App {
     async fn local_rows(&self, who: &Who, h: &Hosts) -> Vec<Row> {
         let Ok(st) = self.local_state(who, h).await else { return Vec::new() };
         let op = if st.enabled { CMD_LOCAL_OFF } else { CMD_LOCAL_ON };
-        let mut switch = row(
-            "enabled",
-            "Offer this server's games",
-            "Its Sunshine's games become a library, played like any game PC's.",
-            "settings",
-        );
+        let mut switch =
+            row("enabled", "Offer this server's games", "Its Sunshine's games become a library, played like any game PC's.", "settings");
         switch.insert("control".into(), json!({ "type": "switch", "value": st.enabled }));
         switch.insert("action".into(), json!({ "type": "command", "op": op, "item": "local", "params": {} }));
         let installed = if st.installed.is_empty() {
@@ -276,7 +269,11 @@ impl App {
             ));
             out.push(command(row("pair-cancel", "Stop pairing", "", "history"), CMD_PAIR_CANCEL, &id, "", &[]));
         } else if !v.paired || matches!(v.state.as_str(), "not-paired" | "cert-changed") {
-            let sub = if p.state == "failed" && !p.message.is_empty() { p.message } else { "Shows a PIN to type into Sunshine on that PC.".into() };
+            let sub = if p.state == "failed" && !p.message.is_empty() {
+                p.message
+            } else {
+                "Shows a PIN to type into Sunshine on that PC.".into()
+            };
             let title = if v.paired { "Pair again" } else { "Pair this PC" };
             out.push(command(row("pair", title, &sub, "plus"), CMD_PAIR, &id, "", &[]));
         } else {
@@ -330,10 +327,7 @@ impl App {
         }
         if mode == "page" && v.methods.iter().any(|m| m.kind == "client") {
             let mut r = row("play", "Play here", "Plays in this page, with a controller, keyboard, mouse or touch.", "play");
-            r.insert(
-                "route".into(),
-                json!(format!("/page/{PAGE_PLAY}?item={}&name={}", item, escape(&v.game.title))),
-            );
+            r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={}&name={}", item, escape(&v.game.title))));
             out.push(r);
         }
         if v.ready {

@@ -15,8 +15,8 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};
 use wittycouch_gamestream::{
-    CancelToken, Client, DEFAULT_PORT, Error, MAX_FOUND, Policy, Reach, cert_fingerprint, check_address, clean_address, discover,
-    new_pin, parse_mac,
+    CancelToken, Client, DEFAULT_PORT, Error, MAX_FOUND, Policy, Reach, cert_fingerprint, check_address, clean_address, discover, new_pin,
+    parse_mac,
 };
 
 /// A PC as the API shows it. Where it is and how it is identified are for administrators.
@@ -136,9 +136,9 @@ struct Checked {
 
 async fn check(address: &str) -> Res<Checked> {
     let (host, port) = clean_address(address).map_err(|e| Fail::new(400, e.to_string()))?;
-    let reach = check_address(&host)
-        .await
-        .map_err(|_| Fail::new(400, "That address can't be a computer on your network, or its name couldn't be found. Try its IP address."))?;
+    let reach = check_address(&host).await.map_err(|_| {
+        Fail::new(400, "That address can't be a computer on your network, or its name couldn't be found. Try its IP address.")
+    })?;
     Ok(Checked { host, port, reach })
 }
 
@@ -252,7 +252,10 @@ impl App {
                     let c = Client::new(f.address.clone()).with_port(f.port);
                     let info = c.hello().await.ok()?;
                     let rig = known.iter().find(|r| !r.uuid.is_empty() && r.uuid.eq_ignore_ascii_case(&info.uuid)).cloned();
-                    Some((FoundView { name: info.name, address: f.address, port: f.port, version: info.version, added: rig.is_some() }, rig))
+                    Some((
+                        FoundView { name: info.name, address: f.address, port: f.port, version: info.version, added: rig.is_some() },
+                        rig,
+                    ))
                 }
             })
             .buffer_unordered(8)
@@ -413,7 +416,9 @@ impl App {
         let rig = self.rig_for(who, h, id).await?;
         self.remove_rig(h, &rig, true).await?;
         tracing_note("a PC was removed", who);
-        Ok(json!({ "ok": true, "note": format!("To finish, remove {} from the paired devices in Sunshine on that PC.", wittycouch_gamestream::DEVICE_NAME) }))
+        Ok(
+            json!({ "ok": true, "note": format!("To finish, remove {} from the paired devices in Sunshine on that PC.", wittycouch_gamestream::DEVICE_NAME) }),
+        )
     }
 
     /// A library was deleted on the server (its settings), in case it's a PC's: the PC goes with it.
@@ -465,7 +470,13 @@ impl App {
         let rig = self.rig_for(who, h, id).await?;
         let cancel = CancelToken::new();
         let pin = new_pin();
-        let p = Pairing { pin: pin.clone(), state: "waiting".into(), message: String::new(), kind: "server".into(), cancel: Some(cancel.clone()) };
+        let p = Pairing {
+            pin: pin.clone(),
+            state: "waiting".into(),
+            message: String::new(),
+            kind: "server".into(),
+            cancel: Some(cancel.clone()),
+        };
         {
             let mut st = self.st();
             if let Some(other) = st.pairs.get(&rig.id).filter(|p| p.state == "waiting") {

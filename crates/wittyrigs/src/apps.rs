@@ -149,6 +149,7 @@ impl App {
         for a in apps.iter_mut().filter(|a| a.shown) {
             let Some(item) = a.item.clone() else { continue };
             let fresh = items_before.get(&a.id) != Some(&Some(item.clone()));
+            #[allow(clippy::collapsible_match)]
             match art.remove(&a.id) {
                 Some(Art::Own { sum, data, content_type }) if fresh || sum != a.art => {
                     if host.put_item_image(&item, "primary", content_type, data).await.is_ok() {

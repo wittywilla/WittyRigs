@@ -335,7 +335,17 @@
               "web",
               "desktop"
             ]
-          }
+          },
+          "children": [
+            {
+              "id": "manage-note",
+              "component": "Notice",
+              "props": {
+                "text": "Adding a PC by its address and pairing it are done in a browser or the desktop app.",
+                "tone": "info"
+              }
+            }
+          ]
         }
       ]
     },
@@ -453,7 +463,17 @@
               "web",
               "desktop"
             ]
-          }
+          },
+          "children": [
+            {
+              "id": "manage-note",
+              "component": "Notice",
+              "props": {
+                "text": "Adding a PC by its address and pairing it are done in a browser or the desktop app.",
+                "tone": "info"
+              }
+            }
+          ]
         }
       ]
     },
@@ -508,7 +528,24 @@
             "fallback": false,
             "item": "$item",
             "title": "$name"
-          }
+          },
+          "children": [
+            {
+              "id": "ways",
+              "component": "List",
+              "props": {
+                "empty": "message",
+                "emptyText": "Nothing here plays this game.",
+                "focusable": true,
+                "title": "Play"
+              },
+              "source": {
+                "type": "wittyrigs.play",
+                "item": "$item",
+                "mode": "client"
+              }
+            }
+          ]
         }
       ]
     },

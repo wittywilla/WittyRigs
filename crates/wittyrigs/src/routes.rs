@@ -22,7 +22,7 @@ use witty::{
     Cx,
     host::LibraryRemoved,
     module::{Event, SourceAnswer, SourceRequest, Uninstall},
-    web::{IntoResponse, Path, Query, Response, Router, StatusCode, get, header, patch, post, put},
+    web::{IntoResponse, Path, Query, Response, Router, StatusCode, get, header, patch, post},
 };
 use wittycouch::play::{MAX_PLAY_BODY, PlayRequest};
 

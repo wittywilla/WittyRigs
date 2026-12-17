@@ -66,7 +66,9 @@ pub struct GameView {
 pub fn start_error(admin: bool, err: &Error) -> Fail {
     match err {
         Error::Busy => Fail::new(409, "Another game is running on this PC, so this one can't start until it's closed."),
-        Error::NotPaired => Fail::new(409, "This PC no longer trusts this server. An administrator has to pair it again.").with_flag("needPair"),
+        Error::NotPaired => {
+            Fail::new(409, "This PC no longer trusts this server. An administrator has to pair it again.").with_flag("needPair")
+        }
         Error::CertChanged => Fail::new(409, "Something other than the PC that was paired answered, so it wasn't trusted."),
         Error::Status { message, .. } => Fail::new(502, format!("The PC couldn't start it. {message}")),
         e if admin => Fail::new(502, state_for(true, Err(clone_err(e))).message),
@@ -268,7 +270,15 @@ impl App {
         r
     }
 
-    async fn start_stream_inner(self: &Arc<Self>, who: &Who, set: &Settings, rig: &Rig, app: i64, title: &str, q: Clean) -> Res<Arc<Streaming>> {
+    async fn start_stream_inner(
+        self: &Arc<Self>,
+        who: &Who,
+        set: &Settings,
+        rig: &Rig,
+        app: i64,
+        title: &str,
+        q: Clean,
+    ) -> Res<Arc<Streaming>> {
         let admin = who.admin;
         let client = self.client(rig, true).await?;
         let info = client.status().await.map_err(|e| start_error(admin, &e))?;

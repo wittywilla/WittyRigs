@@ -141,7 +141,9 @@ pub fn install_for(os: &str) -> Option<Install> {
         "firetv" => make("Moonlight for Fire TV", "https://www.amazon.com/gp/product/B00JK4MFN2", ANDROID_SOURCE, ""),
         "ios" => make("Moonlight for iPhone and iPad", APP_STORE, IOS_SOURCE, ""),
         "tvos" => make("Moonlight for Apple TV", APP_STORE, IOS_SOURCE, "On the Apple TV, open the App Store and search for Moonlight."),
-        "chromeos" => make("Moonlight for Android", PLAY_STORE, ANDROID_SOURCE, "Chromebooks that run Android apps use the Android version."),
+        "chromeos" => {
+            make("Moonlight for Android", PLAY_STORE, ANDROID_SOURCE, "Chromebooks that run Android apps use the Android version.")
+        }
         _ => return None,
     })
 }
@@ -226,7 +228,8 @@ pub fn plan(d: &Device, t: &Target, in_page: bool) -> Vec<Method> {
                 one_click: true,
                 package: ANDROID_PACKAGE.into(),
                 activity: ANDROID_ACTIVITY.into(),
-                extras: [("UUID".into(), t.uuid.clone()), ("AppId".into(), t.app_id.to_string()), ("AppName".into(), t.app_name.clone())].into(),
+                extras: [("UUID".into(), t.uuid.clone()), ("AppId".into(), t.app_id.to_string()), ("AppName".into(), t.app_name.clone())]
+                    .into(),
                 note: "Moonlight has to know this PC already: pair it once inside Moonlight.".into(),
                 ..Method::default()
             });
@@ -242,7 +245,8 @@ pub fn plan(d: &Device, t: &Target, in_page: bool) -> Vec<Method> {
                 label: "Copy the Moonlight command".into(),
                 text: command_line(&d.os, &args),
                 args,
-                note: "Browsers can't open Moonlight by themselves. Paste this in a terminal, or open Moonlight and choose the game.".into(),
+                note: "Browsers can't open Moonlight by themselves. Paste this in a terminal, or open Moonlight and choose the game."
+                    .into(),
                 ..Method::default()
             });
         }
@@ -256,7 +260,9 @@ pub fn setup_steps(rig_name: &str, address: &str, port: u16) -> Vec<String> {
     let at = with_port(address, port);
     vec![
         "Install Moonlight on this device if it isn't there yet.".into(),
-        format!("Open Moonlight. {rig_name} should appear by itself on your home network. If it doesn't, add a PC by address and type {at}."),
+        format!(
+            "Open Moonlight. {rig_name} should appear by itself on your home network. If it doesn't, add a PC by address and type {at}."
+        ),
         format!("Choose {rig_name}. Moonlight shows a four-digit PIN."),
         "Ask whoever runs this server to type that PIN in Settings, Game PCs, or type it yourself in Sunshine on that PC.".into(),
     ]
