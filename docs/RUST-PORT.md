@@ -24,7 +24,7 @@ Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The m
 
 `wittycouch` also builds as a library exposing `relay` and `play`; `#[cfg(test)]` was removed from `Session::counts` and the `frame` helper (commit 5a767db on rust-0.10).
 
-The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan` for one UDP port (46801, apart from WittyCouch's so both can run), `settings_of` reads what the host granted and `wittycouch::relay::net::media_port` picks it. There is no `udpPort` setting.
+The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan` for one UDP port (46801, apart from WittyCouch's so both can run), and `settings_of` reads what the host granted with `Grants::port("network.listen.lan", Udp)`, an `Option<u16>`. `Some(p)` is UDP on `p`. `None` (no grant, a refused one, another capability, or TCP only) means UDP isn't allowed: the media plan has no UDP port, WittyCouch's relay binds no UDP socket and offers TCP candidates only, and the module logs once under its `streams` log topic that UDP isn't granted. The server enforces port grants deny-by-default, so there is no any-free-port fallback. Test: `the_media_plan_is_the_udp_grant_or_tcp_only`. There is no `udpPort` setting.
 
 ## Rows
 

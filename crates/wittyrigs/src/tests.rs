@@ -434,7 +434,7 @@ fn settings_are_kept_to_their_ranges() {
     assert_eq!(Settings::from_values(&Default::default()).max_streams, 2);
     assert_eq!(Settings::from_values(&v("maxStreams", 99.into())).max_streams, 16);
     assert_eq!(Settings::from_values(&v("maxStreams", 5.into())).max_streams, 5);
-    assert_eq!(Settings::from_values(&v("udpPort", 40000.into())).media_port, 0, "the port is granted, not a setting");
+    assert_eq!(Settings::from_values(&v("udpPort", 40000.into())).media_port, None, "the port is granted, not a setting");
 }
 
 #[test]
@@ -1073,5 +1073,30 @@ fn every_page_asks_sources_that_exist_and_has_something_to_select() {
     for g in grids {
         assert_eq!((&g["props"]["cardStyle"], &g["props"]["focusable"]), (&json!("game"), &json!(true)));
         assert!(g["props"]["emptyText"].as_str().unwrap().contains("paired"), "an empty one says what to do");
+    }
+}
+
+#[tokio::test]
+async fn the_media_plan_is_the_udp_grant_or_tcp_only() {
+    use witty::host::{
+        Grant, Grants, PortRange,
+        PortRangeProtocol::{Tcp, Udp},
+    };
+    let lan = "network.listen.lan";
+    let grant = |capability: &str, granted: bool, protocol, port: i64| Grants {
+        grants: vec![Grant { capability: capability.into(), granted, ports: vec![PortRange { protocol, from: port, to: port }], ..Grant::default() }],
+    };
+    let rig = setup().await;
+    let plan = |g: &Grants| rig.app.media_plan(&Settings { media_port: g.port(lan, Udp), ..Settings::default() });
+    let udp = plan(&grant(lan, true, Udp, 40000));
+    assert_eq!((udp.port, udp.udp()), (Some(40000), true), "granted UDP is that port");
+    for (what, g) in [
+        ("no grant", Grants::default()),
+        ("refused", grant(lan, false, Udp, 40000)),
+        ("the wrong capability", grant("network", true, Udp, 40000)),
+        ("TCP only", grant(lan, true, Tcp, 5000)),
+    ] {
+        let p = plan(&g);
+        assert_eq!((p.port, p.udp()), (None, false), "{what}: TCP only, no UDP socket");
     }
 }
