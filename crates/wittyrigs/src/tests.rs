@@ -382,14 +382,20 @@ async fn the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_perso
     let pc = pc().await;
     let v = paired(&r, &pc).await;
     let item = r.world.lock().unwrap().items.iter().find(|i| i.title == "Space Game").unwrap().id.clone();
-    let plan =
-        r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into(), away: false }).await.unwrap();
+    let plan = r
+        .app
+        .play_plan(&person(), &granted(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into(), away: false })
+        .await
+        .unwrap();
     assert!(plan.ready);
     assert_eq!(plan.methods[0].kind, "client");
     assert!(plan.methods.iter().any(|m| m.kind == "steps"));
     // Away from home with no address set: nothing a client app could use.
-    let away =
-        r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { client: "desktop".into(), os: "mac".into(), away: true }).await.unwrap();
+    let away = r
+        .app
+        .play_plan(&person(), &granted(), &r.admin, &item, Device { client: "desktop".into(), os: "mac".into(), away: true })
+        .await
+        .unwrap();
     assert!(away.methods.iter().all(|m| m.args.is_empty() && m.text.is_empty()));
     assert!(!away.message.contains("127.0.0.1"));
     // Someone who may not see the game gets nothing.
@@ -665,8 +671,7 @@ async fn uninstalling_takes_the_data_and_the_libraries_only_when_asked() {
     let a = paired(&r, &pc1).await;
     paired(&r, &pc2).await;
     r.app.identity().await.unwrap();
-    let stream =
-        r.app.stream(&person(), &granted(), &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
+    let stream = r.app.stream(&person(), &granted(), &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
     let data = r.app.dir.clone();
     assert!(data.join("identity").exists() && data.join(crate::store::FILE).exists());
     // Keeping the data: only what is running stops.
@@ -884,9 +889,15 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     );
     assert!(r.app.rows(&person(), &granted(), &r.admin, sources::GAME, &asked(&[("item", json!("nothing"))])).await.is_empty());
     // The card of its PC is found from the game.
-    let card = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await;
+    let card =
+        r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await;
     assert_eq!(by_id(&card, "state")["trailing"], "Playing");
-    assert!(r.app.rows(&person(), &granted(), &r.kid, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await.is_empty());
+    assert!(
+        r.app
+            .rows(&person(), &granted(), &r.kid, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))]))
+            .await
+            .is_empty()
+    );
     // The ways to play it for a page, and for a phone or a television.
     seed(&r, v.id, "online", None);
     let page = r.app.rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("page"))])).await;
@@ -895,13 +906,20 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     assert!(page.iter().any(|x| x["id"] == "setup") && page.iter().any(|x| x["id"] == "get"));
     let client = r
         .app
-        .rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client")), ("os", json!("tvos"))]))
+        .rows(
+            &person(),
+            &granted(),
+            &r.admin,
+            sources::PLAY,
+            &asked(&[("item", json!(item)), ("mode", json!("client")), ("os", json!("tvos"))]),
+        )
         .await;
     assert!(client.iter().all(|x| x["id"] != "play"), "a television has no page to play in");
     assert!(client.iter().any(|x| x["id"] == "start"));
     // Asleep: the ways say so, and don't offer to start it.
     seed(&r, v.id, "asleep", None);
-    let client = r.app.rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client"))])).await;
+    let client =
+        r.app.rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client"))])).await;
     assert_eq!(by_id(&client, "state")["title"], "Not ready");
     assert!(client.iter().all(|x| x["id"] != "start"));
 }
@@ -1149,7 +1167,8 @@ async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
     assert!(without.methods.iter().all(|m| m.kind != "client"), "{:?}", without.methods);
     assert!(without.methods.iter().any(|m| m.kind == "steps"), "the other ways stay");
     // The game's rows: no way into the player, but it can still be started on the PC.
-    let play = SourceRequest { params: [("item".to_owned(), json!(item)), ("mode".to_owned(), json!("page"))].into(), ..Default::default() };
+    let play =
+        SourceRequest { params: [("item".to_owned(), json!(item)), ("mode".to_owned(), json!("page"))].into(), ..Default::default() };
     let rows = r.app.rows(&person(), &none, &r.admin, sources::PLAY, &play).await;
     assert!(rows.iter().all(|x| x["id"] != "play"), "no Play here: {rows:?}");
     assert!(rows.iter().any(|x| x["id"] == "start"), "{rows:?}");
