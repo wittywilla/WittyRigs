@@ -410,7 +410,7 @@ impl App {
             r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={item}&name={}", escape(&title))));
         }
         if let Ok(it) = h.me.get_item(&item, &witty::host::GetItemParams::default()).await
-            && let Some(p) = picture(it)
+            && let Some(p) = picture(&it)
         {
             r.insert("images".into(), json!({ "poster": p }));
         }
