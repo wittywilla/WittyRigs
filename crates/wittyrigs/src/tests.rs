@@ -626,14 +626,14 @@ async fn the_hosts_events_are_acted_on() {
     r.app.library_removed(event("library.removed", json!({ "library": lib }))).await;
     assert!(r.app.store.rigs().is_empty());
     // A library gone while the module wasn't running is found at first use, once.
-    let pc2 = pc().await;
+    let pc2 = pc_again().await;
     let v2 = paired(&r, &pc2).await;
     r.world.lock().unwrap().libraries.retain(|l| l.id != r.app.store.get(v2.id).unwrap().library);
     r.world.lock().unwrap().libraries.push(host::Library { id: "other".into(), ..Default::default() });
     r.app.reconcile(&r.admin.module).await;
     assert!(r.app.store.rigs().is_empty());
     // An empty answer from the host could be anything, so it takes nothing away.
-    let pc3 = pc().await;
+    let pc3 = pc_again().await;
     paired(&r, &pc3).await;
     r.world.lock().unwrap().libraries.clear();
     r.app.reconcile(&r.admin.module).await;

@@ -46,8 +46,10 @@ pub const PAGE_RIG: &str = "wittyrigs-rig";
 /// The page that plays a game.
 pub const PAGE_PLAY: &str = "wittyrigs-play";
 /// The page of a game's ways to play.
+#[cfg(test)]
 pub const PAGE_GAME: &str = "wittyrigs-game";
 /// The page that adds a PC by its address.
+#[cfg(test)]
 pub const PAGE_ADD: &str = "wittyrigs-add";
 /// The page that changes a PC's name and addresses.
 pub const PAGE_EDIT: &str = "wittyrigs-edit";
@@ -75,10 +77,13 @@ pub const CMD_HIDE: &str = "wittyrigs.app.hide";
 /// Start a game on its PC.
 pub const CMD_START: &str = "wittyrigs.game.start";
 /// Add a PC by the address typed.
+#[cfg(test)]
 pub const CMD_NEW: &str = "wittyrigs.rig.new";
 /// Change a PC's name and addresses.
+#[cfg(test)]
 pub const CMD_UPDATE: &str = "wittyrigs.rig.update";
 /// Pair a Moonlight app with a PC.
+#[cfg(test)]
 pub const CMD_DEVICE: &str = "wittyrigs.rig.device";
 /// Offer this server's own Sunshine.
 pub const CMD_LOCAL_ON: &str = "wittyrigs.local.on";
