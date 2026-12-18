@@ -243,7 +243,8 @@ async fn paired(r: &Rig, pc: &Sunshine) -> crate::rigs::RigView {
     assert!(pc.wait_for_pairing(Duration::from_secs(10)).await);
     assert!(pc.type_pin(&p.pin));
     for _ in 0..100 {
-        let held = r.world.lock().unwrap().items.iter().any(|i| i.fields.get("wittyrigs.rig").and_then(serde_json::Value::as_i64) == Some(v.id));
+        let held =
+            r.world.lock().unwrap().items.iter().any(|i| i.fields.get("wittyrigs.rig").and_then(serde_json::Value::as_i64) == Some(v.id));
         if r.app.pairing_of(v.id).state == "paired" && held {
             break;
         }
@@ -646,7 +647,8 @@ async fn uninstalling_takes_the_data_and_the_libraries_only_when_asked() {
     let a = paired(&r, &pc1).await;
     paired(&r, &pc2).await;
     r.app.identity().await.unwrap();
-    let stream = r.app.stream(&person(), &Settings::default(), &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
+    let stream =
+        r.app.stream(&person(), &Settings::default(), &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
     let data = r.app.dir.clone();
     assert!(data.join("identity").exists() && data.join(crate::store::FILE).exists());
     // Keeping the data: only what is running stops.
@@ -709,7 +711,13 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
     assert_eq!((&rows[0]["trailing"], &rows[0]["kind"]), (&json!("Ready"), &json!("view")));
     assert_eq!(rows[0]["route"], format!("/page/wittyrigs-rig?item={lib}&name=Den%20PC"));
     // The labels for each state.
-    for (state, label) in [("busy", "Playing"), ("asleep", "Asleep"), ("no-sunshine", "Sunshine off"), ("not-paired", "Not paired"), ("error", "Needs a look")] {
+    for (state, label) in [
+        ("busy", "Playing"),
+        ("asleep", "Asleep"),
+        ("no-sunshine", "Sunshine off"),
+        ("not-paired", "Not paired"),
+        ("error", "Needs a look"),
+    ] {
         seed(&r, v.id, state, Some("Space Game").filter(|_| state == "busy"));
         let rows = r.app.rows(&ADMIN, &r.admin, sources::RIGS, &none).await;
         assert_eq!(rows[0]["trailing"], label, "{state}");
@@ -812,7 +820,9 @@ async fn the_apps_and_the_games_grid_are_each_what_they_should_be() {
     assert_eq!(titles, ["Farm Game", "Space Game"], "by title");
     for g in &games {
         assert_eq!((&g["kind"], &g["subtitle"]), (&json!("game"), &json!("Plays on Den PC")));
-        assert!(g["images"]["poster"].as_str().unwrap().starts_with("/api/") && g["images"]["poster"].as_str().unwrap().contains("/primary"));
+        assert!(
+            g["images"]["poster"].as_str().unwrap().starts_with("/api/") && g["images"]["poster"].as_str().unwrap().contains("/primary")
+        );
         assert!(g["route"].as_str().unwrap().starts_with("/page/wittyrigs-play?item="), "{g:?}");
         assert!(g.get("action").is_none());
     }
@@ -838,11 +848,17 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     // The head of the page: the game, where it plays, how that PC is, and a way in to the player.
     let head = r.app.rows(&person(), &r.admin, sources::GAME, &asked(&[("item", json!(item))])).await;
     assert_eq!(head.len(), 1);
-    assert_eq!((&head[0]["title"], &head[0]["subtitle"], &head[0]["kind"]), (&json!("Space Game"), &json!("Plays on Den PC"), &json!("game")));
+    assert_eq!(
+        (&head[0]["title"], &head[0]["subtitle"], &head[0]["kind"]),
+        (&json!("Space Game"), &json!("Plays on Den PC"), &json!("game"))
+    );
     assert_eq!(head[0]["overview"], "Playing: Space Game is running.");
     assert!(head[0]["images"]["poster"].as_str().unwrap().starts_with("/api/"));
     assert_eq!(head[0]["route"], format!("/page/wittyrigs-play?item={item}&name=Space%20Game"));
-    assert!(r.app.rows(&person(), &r.kid, sources::GAME, &asked(&[("item", json!(item))])).await.is_empty(), "a game one may not see has no page");
+    assert!(
+        r.app.rows(&person(), &r.kid, sources::GAME, &asked(&[("item", json!(item))])).await.is_empty(),
+        "a game one may not see has no page"
+    );
     assert!(r.app.rows(&person(), &r.admin, sources::GAME, &asked(&[("item", json!("nothing"))])).await.is_empty());
     // The card of its PC is found from the game.
     let card = r.app.rows(&person(), &r.admin, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await;
@@ -854,7 +870,10 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     assert!(by_id(&page, "play")["route"].as_str().unwrap().starts_with("/page/wittyrigs-play?item="));
     assert_eq!(by_id(&page, "start")["action"]["op"], sources::CMD_START);
     assert!(page.iter().any(|x| x["id"] == "setup") && page.iter().any(|x| x["id"] == "get"));
-    let client = r.app.rows(&person(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client")), ("os", json!("tvos"))])).await;
+    let client = r
+        .app
+        .rows(&person(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client")), ("os", json!("tvos"))]))
+        .await;
     assert!(client.iter().all(|x| x["id"] != "play"), "a television has no page to play in");
     assert!(client.iter().any(|x| x["id"] == "start"));
     // Asleep: the ways say so, and don't offer to start it.
@@ -893,7 +912,10 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     assert_eq!(on["action"]["op"], sources::CMD_LOCAL_ON);
     assert!(on["action"]["confirm"].as_str().unwrap().contains("GPL-3.0"));
     let installed = by_id(&rows, "installed")["subtitle"].as_str().unwrap();
-    assert!(installed == "Installed on this server." || installed.starts_with("Not found on this server. Install Sunshine (GPL-3.0)"), "{installed}");
+    assert!(
+        installed == "Installed on this server." || installed.starts_with("Not found on this server. Install Sunshine (GPL-3.0)"),
+        "{installed}"
+    );
     assert!(by_id(&rows, "licence")["action"]["url"].as_str().unwrap().starts_with("https://"));
     assert!(rows.iter().all(|x| x["id"] != "running"), "nothing about a running one while it is off");
     // Nobody else is told anything.
@@ -907,7 +929,10 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     assert!(by_id(&rows, "enabled")["action"].get("confirm").is_none());
     assert_eq!(by_id(&rows, "running")["subtitle"], "Running.");
     let local = r.app.store.local_rig().expect("its PC");
-    assert!(rows.iter().any(|x| x["id"] == local.id.to_string() && x["route"].as_str().is_some_and(|p| p.starts_with("/page/wittyrigs-rig"))), "{rows:?}");
+    assert!(
+        rows.iter().any(|x| x["id"] == local.id.to_string() && x["route"].as_str().is_some_and(|p| p.starts_with("/page/wittyrigs-rig"))),
+        "{rows:?}"
+    );
     assert_eq!(r.world.lock().unwrap().libraries.len(), 1);
     // Sunshine stopped: it says so, and what to do.
     let mut pc = pc;
@@ -961,7 +986,12 @@ async fn the_forms_hold_the_controls_their_commands_take() {
     // Every control a form shows is sent: the form saves exactly what the route reads.
     let api = read_json("api.json");
     for (op, schema) in [(sources::CMD_NEW, "AddRig"), (sources::CMD_UPDATE, "UpdateRig"), (sources::CMD_DEVICE, "DevicePin")] {
-        let props: Vec<_> = api["components"]["schemas"][schema]["properties"].as_object().unwrap_or_else(|| panic!("no schema {schema}")).keys().cloned().collect();
+        let props: Vec<_> = api["components"]["schemas"][schema]["properties"]
+            .as_object()
+            .unwrap_or_else(|| panic!("no schema {schema}"))
+            .keys()
+            .cloned()
+            .collect();
         for n in takes(op) {
             assert!(props.contains(&n), "{op}: {n} is not in {schema}: {props:?}");
         }
@@ -980,7 +1010,17 @@ fn read_screens() -> Value {
 fn every_page_asks_sources_that_exist_and_has_something_to_select() {
     let screens = read_screens();
     let sources: Vec<&str> = screens["sources"].as_array().unwrap().iter().map(|s| s["type"].as_str().unwrap()).collect();
-    for want in [sources::RIGS, sources::RIG, sources::FOUND, sources::LOCAL, sources::PLAY, sources::GAME, sources::ADD_FORM, sources::EDIT_FORM, sources::DEVICE_FORM] {
+    for want in [
+        sources::RIGS,
+        sources::RIG,
+        sources::FOUND,
+        sources::LOCAL,
+        sources::PLAY,
+        sources::GAME,
+        sources::ADD_FORM,
+        sources::EDIT_FORM,
+        sources::DEVICE_FORM,
+    ] {
         assert!(sources.contains(&want), "{want}");
     }
     fn walk<'a>(n: &'a Value, out: &mut Vec<&'a Value>) {
@@ -995,14 +1035,20 @@ fn every_page_asks_sources_that_exist_and_has_something_to_select() {
             walk(s, &mut nodes);
         }
         let id = page["id"].as_str().unwrap();
-        assert!(!nodes.iter().any(|n| n["component"] == "NativeView" && n["props"]["view"] == "wittyrigs.manage"), "{id}: the web page for managing is gone");
+        assert!(
+            !nodes.iter().any(|n| n["component"] == "NativeView" && n["props"]["view"] == "wittyrigs.manage"),
+            "{id}: the web page for managing is gone"
+        );
         for n in &nodes {
             if let Some(src) = n["source"]["type"].as_str() {
                 assert!(sources.contains(&src), "{id}: {src}");
             }
         }
         // Something a television remote can select, and something every person is shown.
-        let selectable = nodes.iter().any(|n| matches!(n["component"].as_str(), Some("Grid" | "List" | "Form" | "Banner" | "Button" | "Notice")) && n["props"]["focusable"] != false);
+        let selectable = nodes.iter().any(|n| {
+            matches!(n["component"].as_str(), Some("Grid" | "List" | "Form" | "Banner" | "Button" | "Notice"))
+                && n["props"]["focusable"] != false
+        });
         assert!(selectable, "{id}");
         assert!(nodes.iter().any(|n| n["when"]["admin"].is_null()), "{id}: nothing for those who aren't administrators");
     }

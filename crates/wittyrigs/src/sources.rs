@@ -266,7 +266,12 @@ impl App {
         } else {
             "Installed on this server.".to_owned()
         };
-        let mut licence = row("licence", &format!("Sunshine is {}", st.license), "A free program from its own project, not part of WittyRigs. Its source is there.", "info");
+        let mut licence = row(
+            "licence",
+            &format!("Sunshine is {}", st.license),
+            "A free program from its own project, not part of WittyRigs. Its source is there.",
+            "info",
+        );
         licence.insert("action".into(), json!({ "type": "external", "url": st.source }));
         let mut out = vec![switch, row("installed", "Sunshine", &installed, "info"), licence];
         if st.enabled {
@@ -310,9 +315,21 @@ impl App {
             r.insert("route".into(), json!(format!("/page/{page}?item={}&name={}", rig.id, escape(&rig.name))));
             r
         };
-        out.push(link("edit", "Name and addresses", "What it's called here, where it is, and where from away from home.", "settings", PAGE_EDIT));
+        out.push(link(
+            "edit",
+            "Name and addresses",
+            "What it's called here, where it is, and where from away from home.",
+            "settings",
+            PAGE_EDIT,
+        ));
         if v.paired {
-            out.push(link("device", "Pair a Moonlight app", "Types the PIN a Moonlight app shows into Sunshine on that PC.", "plug", PAGE_DEVICE));
+            out.push(link(
+                "device",
+                "Pair a Moonlight app",
+                "Types the PIN a Moonlight app shows into Sunshine on that PC.",
+                "plug",
+                PAGE_DEVICE,
+            ));
         }
         let p = self.pairing_of(rig.id);
         if p.state == "waiting" {
@@ -404,11 +421,31 @@ impl App {
                 "globe",
                 v.remote_address.as_deref().unwrap_or(""),
             ),
-            field("mac", "Hardware address", "Only to type in when it can't tell this server itself, such as aa:bb:cc:dd:ee:ff. Left empty, it stays as it is.", "plug", ""),
+            field(
+                "mac",
+                "Hardware address",
+                "Only to type in when it can't tell this server itself, such as aa:bb:cc:dd:ee:ff. Left empty, it stays as it is.",
+                "plug",
+                "",
+            ),
         ];
         if !rig.is_local() {
-            out.insert(1, field("address", "Address", "Where this server finds it: a name or number, and a port only when it isn't the usual one.", "devices", &v.address.unwrap_or_default()));
-            out.push(switch("confirmPublic", "It's on the internet", "Needed to save an address on the internet, which opens the PC's streaming ports to everyone. A VPN is much safer.", "warning"));
+            out.insert(
+                1,
+                field(
+                    "address",
+                    "Address",
+                    "Where this server finds it: a name or number, and a port only when it isn't the usual one.",
+                    "devices",
+                    &v.address.unwrap_or_default(),
+                ),
+            );
+            out.push(switch(
+                "confirmPublic",
+                "It's on the internet",
+                "Needed to save an address on the internet, which opens the PC's streaming ports to everyone. A VPN is much safer.",
+                "warning",
+            ));
         }
         out
     }
@@ -489,15 +526,32 @@ fn switch(name: &str, title: &str, sub: &str, icon: &str) -> Row {
 /// What adds a PC by its address.
 fn add_form() -> Vec<Row> {
     vec![
-        field("address", "Address", "Its name or number on your network, with a port only when it isn't the usual one. It has to answer as Sunshine.", "devices", ""),
+        field(
+            "address",
+            "Address",
+            "Its name or number on your network, with a port only when it isn't the usual one. It has to answer as Sunshine.",
+            "devices",
+            "",
+        ),
         field("name", "Name", "What to call it. Left empty, it keeps the name Sunshine gives it.", "settings", ""),
-        switch("confirmPublic", "Add it anyway if it's on the internet", "An address on the internet opens the PC's streaming ports to everyone. A VPN is much safer.", "warning"),
+        switch(
+            "confirmPublic",
+            "Add it anyway if it's on the internet",
+            "An address on the internet opens the PC's streaming ports to everyone. A VPN is much safer.",
+            "warning",
+        ),
     ]
 }
 
 /// What pairs a Moonlight app with a PC, through Sunshine's own page there.
 fn device_form(rig: &Rig) -> Vec<Row> {
-    let mut password = field("password", "Sunshine's password", &format!("The one for Sunshine on {}. It is used once and never kept.", rig.name), "user", "");
+    let mut password = field(
+        "password",
+        "Sunshine's password",
+        &format!("The one for Sunshine on {}. It is used once and never kept.", rig.name),
+        "user",
+        "",
+    );
     if let Some(c) = password.get_mut("control").and_then(Value::as_object_mut) {
         c.insert("secret".into(), json!(true));
     }

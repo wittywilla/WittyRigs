@@ -152,7 +152,13 @@ async fn update(cx: Cx, Path(id): Path<String>, body: Bytes) -> Result<Response,
     let b: UpdateBody = parse(&body, SMALL)?;
     // A form sends every control, so an empty address or hardware address means "as it is".
     let keep = |v: Option<String>| v.filter(|s| !s.trim().is_empty());
-    let u = Update { name: b.name, address: keep(b.address), remote_address: b.remote_address, mac: keep(b.mac), confirm_public: b.confirm_public };
+    let u = Update {
+        name: b.name,
+        address: keep(b.address),
+        remote_address: b.remote_address,
+        mac: keep(b.mac),
+        confirm_public: b.confirm_public,
+    };
     Ok(reply(200, &a.update(&who, &h, &id, u).await?))
 }
 
