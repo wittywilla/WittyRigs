@@ -618,12 +618,12 @@ async fn the_hosts_events_are_acted_on() {
     let v = paired(&r, &pc).await;
     let lib = r.app.store.get(v.id).unwrap().library;
     // A library that isn't a PC's, or an event that names none, changes nothing.
-    r.app.library_removed(event("library.removed", json!({ "library": "elsewhere" }))).await;
-    r.app.library_removed(event("library.removed", json!({ "library": "" }))).await;
+    r.app.library_removed(event("library.removed", json!({ "library": "elsewhere", "kind": "rig" }))).await;
+    r.app.library_removed(event("library.removed", json!({ "library": "", "kind": "rig" }))).await;
     r.app.library_removed(event("library.removed", json!(7))).await;
     assert_eq!(r.app.store.rigs().len(), 1);
     // The PC that held the library goes with it.
-    r.app.library_removed(event("library.removed", json!({ "library": lib }))).await;
+    r.app.library_removed(event("library.removed", json!({ "library": lib, "kind": "rig" }))).await;
     assert!(r.app.store.rigs().is_empty());
     // A library gone while the module wasn't running is found at first use, once.
     let pc2 = pc_again().await;
