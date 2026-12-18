@@ -383,7 +383,7 @@ impl App {
             .map(|it| {
                 let mut r = row(&it.id, &it.title, &format!("Plays on {}", rig.name), "game");
                 r.insert("kind".into(), json!("game"));
-                if let Some(p) = picture(&it) {
+                if let Some(p) = picture(it) {
                     r.insert("images".into(), json!({ "poster": p }));
                 }
                 if mode == "play" && set.media_port.is_some() {
@@ -410,7 +410,7 @@ impl App {
             r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={item}&name={}", escape(&title))));
         }
         if let Ok(it) = h.me.get_item(&item, &witty::host::GetItemParams::default()).await
-            && let Some(p) = picture(&it)
+            && let Some(p) = picture(it)
         {
             r.insert("images".into(), json!({ "poster": p }));
         }
