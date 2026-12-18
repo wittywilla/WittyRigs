@@ -57,38 +57,38 @@ pub const PAGE_EDIT: &str = "wittyrigs-edit";
 pub const PAGE_DEVICE: &str = "wittyrigs-device";
 
 /// Wake a PC.
-pub const CMD_WAKE: &str = "wittyrigs.rig.wake";
+pub const CMD_WAKE: &str = "wittyrigs:rig.wake";
 /// End what is running on a PC.
-pub const CMD_QUIT: &str = "wittyrigs.rig.quit";
+pub const CMD_QUIT: &str = "wittyrigs:rig.quit";
 /// Start pairing.
-pub const CMD_PAIR: &str = "wittyrigs.rig.pair";
+pub const CMD_PAIR: &str = "wittyrigs:rig.pair";
 /// Stop pairing.
-pub const CMD_PAIR_CANCEL: &str = "wittyrigs.rig.pairCancel";
+pub const CMD_PAIR_CANCEL: &str = "wittyrigs:rig.pairCancel";
 /// Read a PC's games again.
-pub const CMD_SYNC: &str = "wittyrigs.rig.sync";
+pub const CMD_SYNC: &str = "wittyrigs:rig.sync";
 /// Remove a PC.
-pub const CMD_REMOVE: &str = "wittyrigs.rig.remove";
+pub const CMD_REMOVE: &str = "wittyrigs:rig.remove";
 /// Add a PC found on the network.
-pub const CMD_ADD: &str = "wittyrigs.rig.add";
+pub const CMD_ADD: &str = "wittyrigs:rig.add";
 /// Put an app in the library.
-pub const CMD_SHOW: &str = "wittyrigs.app.show";
+pub const CMD_SHOW: &str = "wittyrigs:app.show";
 /// Take an app out of the library.
-pub const CMD_HIDE: &str = "wittyrigs.app.hide";
+pub const CMD_HIDE: &str = "wittyrigs:app.hide";
 /// Start a game on its PC.
-pub const CMD_START: &str = "wittyrigs.game.start";
+pub const CMD_START: &str = "wittyrigs:game.start";
 /// Add a PC by the address typed.
 #[cfg(test)]
-pub const CMD_NEW: &str = "wittyrigs.rig.new";
+pub const CMD_NEW: &str = "wittyrigs:rig.new";
 /// Change a PC's name and addresses.
 #[cfg(test)]
-pub const CMD_UPDATE: &str = "wittyrigs.rig.update";
+pub const CMD_UPDATE: &str = "wittyrigs:rig.update";
 /// Pair a Moonlight app with a PC.
 #[cfg(test)]
-pub const CMD_DEVICE: &str = "wittyrigs.rig.device";
+pub const CMD_DEVICE: &str = "wittyrigs:rig.device";
 /// Offer this server's own Sunshine.
-pub const CMD_LOCAL_ON: &str = "wittyrigs.local.on";
+pub const CMD_LOCAL_ON: &str = "wittyrigs:local.on";
 /// Stop offering it.
-pub const CMD_LOCAL_OFF: &str = "wittyrigs.local.off";
+pub const CMD_LOCAL_OFF: &str = "wittyrigs:local.off";
 
 type Row = BTreeMap<String, Value>;
 

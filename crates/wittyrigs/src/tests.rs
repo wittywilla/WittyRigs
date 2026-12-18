@@ -461,21 +461,18 @@ fn settings_are_kept_to_their_ranges() {
 }
 
 #[test]
-fn screens_run_commands_the_routes_have() {
+fn screens_run_commands_the_module_answers() {
     let read = |f: &str| -> serde_json::Value {
         serde_json::from_str(&std::fs::read_to_string(format!("{}/../../{f}", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
     };
-    let (screens, api) = (read("screens.json"), read("api.json"));
-    let ops: Vec<&str> = api["paths"]
-        .as_object()
-        .unwrap()
-        .values()
-        .flat_map(|p| p.as_object().unwrap().values())
-        .filter_map(|o| o["operationId"].as_str())
-        .collect();
+    let screens = read("screens.json");
+    // Every command is a uiCommand: no `call`, no route, and a handler registered under its name.
     for c in screens["commands"].as_array().unwrap() {
-        assert!(ops.contains(&c["call"].as_str().unwrap()), "{}", c["op"]);
+        assert!(c.get("call").is_none() && c.get("path").is_none() && c.get("method").is_none(), "{}", c["op"]);
+        let name = c["op"].as_str().unwrap().strip_prefix("wittyrigs:").expect("the module's prefix");
+        assert!(crate::commands::NAMES.contains(&name), "{name}");
     }
+    assert_eq!(screens["commands"].as_array().unwrap().len(), crate::commands::NAMES.len());
     let pages: Vec<&str> = screens["pages"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap()).collect();
     for id in [crate::sources::PAGE_RIG, crate::sources::PAGE_PLAY] {
         assert!(pages.contains(&id), "{id}");
@@ -1183,4 +1180,20 @@ async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
     assert_eq!(body["detail"], "It needs UDP port 46800 (46801 for game rigs).");
     assert_eq!(body["fix"], "The server's owner can allow it in the module's permissions.");
     assert!(r.app.stream(&person(), &granted(), &r.admin, &item, PlayRequest::default()).await.is_ok(), "a grant lets it start");
+}
+
+#[test]
+fn a_command_answers_with_an_answer_never_nothing() {
+    use crate::commands::{errors, refresh, update_of};
+    assert_eq!(serde_json::to_value(refresh()).unwrap(), json!({"refresh": true}));
+    assert_eq!(serde_json::to_value(errors("address", "Not a PC")).unwrap(), json!({"errors": {"address": "Not a PC"}}));
+    let q = witty::module::CommandRequest {
+        params: [("name", json!("Den")), ("address", json!(" ")), ("mac", json!("")), ("remoteAddress", json!("")), ("confirmPublic", json!(true))]
+            .into_iter()
+            .map(|(k, v)| (k.to_owned(), v))
+            .collect(),
+        ..Default::default()
+    };
+    let u = update_of(&q);
+    assert_eq!((u.name.as_deref(), u.address, u.mac, u.remote_address.as_deref(), u.confirm_public), (Some("Den"), None, None, Some(""), true));
 }

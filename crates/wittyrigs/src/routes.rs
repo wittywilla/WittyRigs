@@ -81,7 +81,7 @@ pub fn hosts_of(cx: &Cx) -> Hosts {
 
 /// Who is asking, and the module's state; PCs whose library went while the module wasn't running
 /// are looked for the first time.
-async fn gate(cx: &Cx) -> Res<(Arc<App>, Who, Hosts)> {
+pub(crate) async fn gate(cx: &Cx) -> Res<(Arc<App>, Who, Hosts)> {
     let who = cx.person().map(Who::of).ok_or_else(|| Fail::new(401, "Sign in first."))?;
     let a = app()?;
     if who.id <= 0 || !who.allowed() {

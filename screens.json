@@ -235,54 +235,44 @@
   ],
   "commands": [
     {
-      "op": "wittyrigs.rig.add",
+      "op": "wittyrigs:rig.add",
       "label": "Add",
-      "call": "rigsAdd",
-      "description": "Administrators: adds a PC found on the network (item: its address and port), which has to answer as Sunshine.",
-      "body": "{\"address\":\"{item}\"}"
+      "description": "Administrators: adds a PC found on the network (item: its address and port), which has to answer as Sunshine."
     },
     {
-      "op": "wittyrigs.rig.wake",
+      "op": "wittyrigs:rig.wake",
       "label": "Wake it",
-      "call": "rigsWake",
       "description": "Sends a game PC (item: its number) the wake-up signal, for anyone who can see it."
     },
     {
-      "op": "wittyrigs.rig.quit",
+      "op": "wittyrigs:rig.quit",
       "label": "End the game",
-      "call": "rigsQuit",
       "description": "Ends what's running on a game PC (item: its number): an administrator, or whoever started it from here."
     },
     {
-      "op": "wittyrigs.rig.pair",
+      "op": "wittyrigs:rig.pair",
       "label": "Pair",
-      "call": "rigsPair",
       "description": "Administrators: starts pairing with a game PC (item: its number); the PIN to type into Sunshine on that PC is shown on its page."
     },
     {
-      "op": "wittyrigs.rig.pairCancel",
+      "op": "wittyrigs:rig.pairCancel",
       "label": "Stop pairing",
-      "call": "rigsPairCancel",
       "description": "Administrators: stops waiting for a PIN from a game PC (item: its number)."
     },
     {
-      "op": "wittyrigs.rig.sync",
+      "op": "wittyrigs:rig.sync",
       "label": "Read its games again",
-      "call": "rigsSync",
       "description": "Administrators: reads a game PC's games again (item: its number)."
     },
     {
-      "op": "wittyrigs.rig.remove",
+      "op": "wittyrigs:rig.remove",
       "label": "Remove",
-      "call": "rigsRemove",
       "description": "Administrators: forgets a game PC (item: its number), its library and its games."
     },
     {
-      "op": "wittyrigs.app.show",
+      "op": "wittyrigs:app.show",
       "label": "Show it",
-      "call": "rigsAppShown",
       "description": "Administrators: puts one of a game PC's apps (item: the PC's number; params.app: the app's) in its library.",
-      "body": "{\"app\":\"{app}\",\"shown\":true}",
       "params": [
         {
           "name": "app",
@@ -293,11 +283,9 @@
       ]
     },
     {
-      "op": "wittyrigs.app.hide",
+      "op": "wittyrigs:app.hide",
       "label": "Hide it",
-      "call": "rigsAppShown",
       "description": "Administrators: takes one of a game PC's apps (item: the PC's number; params.app: the app's) out of its library.",
-      "body": "{\"app\":\"{app}\",\"shown\":false}",
       "params": [
         {
           "name": "app",
@@ -308,29 +296,23 @@
       ]
     },
     {
-      "op": "wittyrigs.game.start",
+      "op": "wittyrigs:game.start",
       "label": "Start it on the PC",
-      "call": "rigsStart",
       "description": "Starts a game on its PC (item: the game's ID), to pick up in Moonlight with Resume."
     },
     {
-      "op": "wittyrigs.local.on",
+      "op": "wittyrigs:local.on",
       "label": "Offer this server's games",
-      "call": "rigsLocalSet",
-      "description": "Administrators: offers the Sunshine on this server as a game PC.",
-      "body": "{\"enabled\":true}"
+      "description": "Administrators: offers the Sunshine on this server as a game PC."
     },
     {
-      "op": "wittyrigs.local.off",
+      "op": "wittyrigs:local.off",
       "label": "Stop offering them",
-      "call": "rigsLocalSet",
-      "description": "Administrators: stops offering the Sunshine on this server, and takes its library away.",
-      "body": "{\"enabled\":false}"
+      "description": "Administrators: stops offering the Sunshine on this server, and takes its library away."
     },
     {
-      "op": "wittyrigs.rig.new",
+      "op": "wittyrigs:rig.new",
       "label": "Add the PC",
-      "call": "rigsAdd",
       "description": "Administrators: adds a PC by the address typed (params.address, name, confirmPublic for one on the internet); it has to answer as Sunshine.",
       "params": [
         {
@@ -352,9 +334,8 @@
       ]
     },
     {
-      "op": "wittyrigs.rig.update",
+      "op": "wittyrigs:rig.update",
       "label": "Save",
-      "call": "rigsUpdate",
       "description": "Administrators: changes a game PC (item: its number): its name, address, address away from home and hardware address. An empty address or hardware address stays as it is; an empty away address clears it.",
       "params": [
         {
@@ -385,9 +366,8 @@
       ]
     },
     {
-      "op": "wittyrigs.rig.device",
+      "op": "wittyrigs:rig.device",
       "label": "Pair the app",
-      "call": "rigsDevicePin",
       "description": "Administrators: pairs a Moonlight app with a game PC (item: its number) through Sunshine's own login, which is used once and never kept.",
       "params": [
         {
@@ -853,7 +833,7 @@
           "component": "Form",
           "props": {
             "title": "Settings",
-            "op": "wittyrigs.rig.new",
+            "op": "wittyrigs:rig.new",
             "submitLabel": "Add"
           },
           "when": {
@@ -902,7 +882,7 @@
           "component": "Form",
           "props": {
             "title": "Settings",
-            "op": "wittyrigs.rig.update",
+            "op": "wittyrigs:rig.update",
             "submitLabel": "Save",
             "item": "$item"
           },
@@ -953,7 +933,7 @@
           "component": "Form",
           "props": {
             "title": "Settings",
-            "op": "wittyrigs.rig.device",
+            "op": "wittyrigs:rig.device",
             "submitLabel": "Pair",
             "item": "$item"
           },

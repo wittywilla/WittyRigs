@@ -25,6 +25,7 @@
 
 mod app;
 mod apps;
+mod commands;
 mod fail;
 mod library;
 mod local;
@@ -43,7 +44,8 @@ mod ways;
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> std::process::ExitCode {
     let src = |name: &'static str| move |cx, req| routes::source(cx, name, req);
-    witty::Module::new()
+    let cmd = |name: &'static str| move |cx, req| commands::run(cx, name, req);
+    let m = witty::Module::new()
         .routes(routes::router())
         .busy(routes::busy)
         .source(sources::RIGS, src(sources::RIGS))
@@ -53,7 +55,6 @@ async fn main() -> std::process::ExitCode {
         .source(sources::PLAY, src(sources::PLAY))
         .event(witty::events::USER_DELETED, routes::user_deleted)
         .event(witty::events::LIBRARY_REMOVED, routes::library_removed)
-        .uninstall(routes::uninstall)
-        .run()
-        .await
+        .uninstall(routes::uninstall);
+    commands::NAMES.into_iter().fold(m, |m, name| m.command(name, cmd(name))).run().await
 }
