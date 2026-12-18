@@ -114,12 +114,29 @@ impl HostApi for Fake {
         }
         Ok(ids)
     }
-    async fn put_item_image(&self, _: String, _h: axum::http::HeaderMap, id: String, _kind: String, _data: Vec<u8>) -> Result<(), Problem> {
-        *self.world().images.entry(id).or_default() += 1;
-        Ok(())
+    async fn put_item_picture(
+        &self,
+        _: String,
+        _h: axum::http::HeaderMap,
+        id: String,
+        _kind: String,
+        _data: Vec<u8>,
+    ) -> Result<host::PictureMade, Problem> {
+        let mut w = self.world();
+        // Picture ids start at 5000, as the real host's fake does.
+        let made = format!("{}", 5000 + w.images.values().sum::<usize>());
+        *w.images.entry(id.clone()).or_default() += 1;
+        if let Some(i) = w.items.iter_mut().find(|i| i.id == id) {
+            i.pictures = Some(host::ItemPictures { poster: Some(made.clone()), ..host::ItemPictures::default() });
+        }
+        Ok(host::PictureMade { id: made })
     }
-    async fn delete_item_image(&self, _: String, id: String, _kind: String) -> Result<(), Problem> {
-        self.world().images.remove(&id);
+    async fn delete_item_picture(&self, _: String, id: String, _kind: String) -> Result<(), Problem> {
+        let mut w = self.world();
+        w.images.remove(&id);
+        if let Some(i) = w.items.iter_mut().find(|i| i.id == id) {
+            i.pictures = None;
+        }
         Ok(())
     }
     async fn list_items(&self, token: String, q: host::ListItemsParams) -> Result<host::ItemPage, Problem> {
@@ -815,15 +832,18 @@ async fn the_apps_and_the_games_grid_are_each_what_they_should_be() {
     assert_eq!(by_id(&apps, "2")["action"]["params"]["app"], "2");
     assert!(r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &q("apps", "")).await.is_empty());
     // The games: by title, each "Plays on" the PC, drawn as games, and opening the player where a page can play.
-    r.world.lock().unwrap().items.iter_mut().for_each(|i| i.poster = Some(format!("items/{}/primary", i.id)));
+    // Games with no picture have no art; with one, its id at the server's picture route.
+    let games = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &q("games", "play")).await;
+    assert!(games.iter().all(|g| !g.contains_key("images")), "no id, no image: {games:?}");
+    r.world.lock().unwrap().items.iter_mut().for_each(|i| {
+        i.pictures = Some(witty::host::ItemPictures { poster: Some("5001".into()), ..Default::default() });
+    });
     let games = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &q("games", "play")).await;
     let titles: Vec<_> = games.iter().map(|g| g["title"].as_str().unwrap()).collect();
     assert_eq!(titles, ["Farm Game", "Space Game"], "by title");
     for g in &games {
         assert_eq!((&g["kind"], &g["subtitle"]), (&json!("game"), &json!("Plays on Den PC")));
-        assert!(
-            g["images"]["poster"].as_str().unwrap().starts_with("/api/") && g["images"]["poster"].as_str().unwrap().contains("/primary")
-        );
+        assert_eq!(g["images"]["poster"], "/api/v2/pictures/5001");
         assert!(g["route"].as_str().unwrap().starts_with("/page/wittyrigs-play?item="), "{g:?}");
         assert!(g.get("action").is_none());
     }
@@ -844,7 +864,9 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     let pc = pc().await;
     let v = paired(&r, &pc).await;
     let item = game_of(&r, v.id, "Space Game");
-    r.world.lock().unwrap().items.iter_mut().for_each(|i| i.poster = Some(format!("items/{}/primary", i.id)));
+    r.world.lock().unwrap().items.iter_mut().for_each(|i| {
+        i.pictures = Some(witty::host::ItemPictures { poster: Some("5001".into()), ..Default::default() });
+    });
     seed(&r, v.id, "busy", Some("Space Game"));
     // The head of the page: the game, where it plays, how that PC is, and a way in to the player.
     let head = r.app.rows(&person(), &granted(), &r.admin, sources::GAME, &asked(&[("item", json!(item))])).await;
@@ -854,7 +876,7 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
         (&json!("Space Game"), &json!("Plays on Den PC"), &json!("game"))
     );
     assert_eq!(head[0]["overview"], "Playing: Space Game is running.");
-    assert!(head[0]["images"]["poster"].as_str().unwrap().starts_with("/api/"));
+    assert_eq!(head[0]["images"]["poster"], "/api/v2/pictures/5001");
     assert_eq!(head[0]["route"], format!("/page/wittyrigs-play?item={item}&name=Space%20Game"));
     assert!(
         r.app.rows(&person(), &granted(), &r.kid, sources::GAME, &asked(&[("item", json!(item))])).await.is_empty(),
@@ -1132,7 +1154,7 @@ async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
     assert!(rows.iter().all(|x| x["id"] != "play"), "no Play here: {rows:?}");
     assert!(rows.iter().any(|x| x["id"] == "start"), "{rows:?}");
     let head = r.app.rows(&person(), &none, &r.admin, sources::GAME, &play).await;
-    assert!(head[0].get("route").is_none(), "{head:?}");
+    assert!(!head[0].contains_key("route"), "{head:?}");
     // Starting one in the page anyway is refused with a problem that says what to do.
     let e = r.app.stream(&person(), &none, &r.admin, &item, PlayRequest::default()).await.map(drop).expect_err("refused");
     assert_eq!(e.status, 409);

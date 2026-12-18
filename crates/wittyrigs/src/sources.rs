@@ -383,7 +383,7 @@ impl App {
             .map(|it| {
                 let mut r = row(&it.id, &it.title, &format!("Plays on {}", rig.name), "game");
                 r.insert("kind".into(), json!("game"));
-                if let Some(p) = it.poster.as_deref().and_then(picture) {
+                if let Some(p) = picture(&it) {
                     r.insert("images".into(), json!({ "poster": p }));
                 }
                 if mode == "play" && set.media_port.is_some() {
@@ -410,7 +410,7 @@ impl App {
             r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={item}&name={}", escape(&title))));
         }
         if let Ok(it) = h.me.get_item(&item, &witty::host::GetItemParams::default()).await
-            && let Some(p) = it.poster.as_deref().and_then(picture)
+            && let Some(p) = picture(&it)
         {
             r.insert("images".into(), json!({ "poster": p }));
         }
@@ -570,11 +570,9 @@ fn device_form(rig: &Rig) -> Vec<Row> {
     ]
 }
 
-/// The path of a picture the host keeps, as a card names it.
-fn picture(poster: &str) -> Option<String> {
-    let p = poster.trim().trim_start_matches('/');
-    if p.is_empty() || p.contains("..") {
-        return None;
-    }
-    Some(if p.starts_with("api/") { format!("/{p}") } else { format!("/api/v1/images/{p}") })
+/// A card's art: the item's poster at the server's picture route, with no size (the renderer adds
+/// one). An item with no poster has no art.
+fn picture(item: &witty::host::Item) -> Option<String> {
+    let id = item.pictures.as_ref()?.poster.as_deref()?;
+    (!id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')).then(|| format!("/api/v2/pictures/{id}"))
 }

@@ -4,7 +4,7 @@ Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The m
 
 ## Decisions
 
-- One library of kind `rig` per PC, held through `library.write`; games are items `rig://<rig>/<app>` with fields `wittyrigs.rig` and `wittyrigs.app`, tag "Plays on <PC>" and the art put as the primary image when its hash changes.
+- One library of kind `rig` per PC, held through `library.write`; games are items `rig://<rig>/<app>` with fields `wittyrigs.rig` and `wittyrigs.app`, tag "Plays on <PC>" and the art put as the item's poster (`putItemPicture`, kind `poster`) when its hash changes.
 - Who sees a PC: administrators always, anyone else when `list_items` for that person finds a game in its library, so the server's own rules (Kids and limits) decide.
 - Data is `wittyrigs.json` (atomic writes) and an `identity/` folder in the module data folder. No SQLite.
 - `PUT /rigs/{id}/apps/{app}` became `POST /rigs/{id}/apps` with `{app, shown}`, as a screens command fills one path parameter.
@@ -83,7 +83,7 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-051 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away, a_command_to_paste_is_quoted_for_its_shell_and_odd_names_get_none | OS-specific copy command and Android intent are in the play reply only; the game page shows rows |
 | RIG-052 | partial | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the PC's card (state, running game, wake, end, pair) is on its page and on a game's page, found from the game. It is drawn again on 'Check again', not every 15 s or 4 s after a wake: SDUI 9 at this SDK rev has no `live` section |
 | RIG-053 | done | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, the_list_of_pcs_says_how_each_is_and_who_may_see_it | one row per PC with state and running game; wake, end and pair rows for those who may |
-| RIG-054 | done | the_apps_and_the_games_grid_are_each_what_they_should_be, every_page_asks_sources_that_exist_and_has_something_to_select | a Grid of game cards by title, each 'Plays on <PC>' with its cover; the count is the title's `{count}`; an empty one says its games appear once it is paired |
+| RIG-054 | done | the_apps_and_the_games_grid_are_each_what_they_should_be, every_page_asks_sources_that_exist_and_has_something_to_select | a Grid of game cards by title, each 'Plays on <PC>' with its cover; the count is the title's `{count}`; an empty one says its games appear once it is paired. Item art: a card's image is `/api/v2/pictures/<Item.pictures.poster>` with no size, and is left out when the item has no poster (tests `the_apps_and_the_games_grid_are_each_what_they_should_be`, `a_games_page_has_its_cover_its_pc_and_its_ways_to_play`) |
 | RIG-055 | done | every_page_asks_sources_that_exist_and_has_something_to_select | the cards are focusable selectables, so a remote and a controller move and open them; the Dock's key legend draws the buttons of whatever is in hand. The prompts are the apps' own |
 | RIG-056 | partial | a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the game page opens with a Banner of its cover, name and PC. The tint from the cover and the cover's size for the screen are the renderer's: a module only gives the picture |
 | RIG-057 | done | witty check --strict, scripts/test-web.mjs |  |

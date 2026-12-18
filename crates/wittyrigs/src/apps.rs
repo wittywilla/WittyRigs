@@ -152,12 +152,12 @@ impl App {
             #[allow(clippy::collapsible_match)]
             match art.remove(&a.id) {
                 Some(Art::Own { sum, data, content_type }) if fresh || sum != a.art => {
-                    if host.put_item_image(&item, "primary", content_type, data).await.is_ok() {
+                    if host.put_item_picture(&item, "poster", content_type, data).await.is_ok() {
                         a.art = sum;
                     }
                 }
                 Some(Art::Default) if fresh || a.art != NO_ART => {
-                    let _ = host.delete_item_image(&item, "primary").await;
+                    let _ = host.delete_item_picture(&item, "poster").await;
                     a.art = NO_ART.into();
                 }
                 _ => {}
