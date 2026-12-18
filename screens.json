@@ -545,23 +545,30 @@
           }
         },
         {
-          "id": "games-play",
-          "component": "Grid",
-          "props": {
-            "title": "Games on this PC ({count})",
-            "cardStyle": "game",
-            "cardSize": "m",
-            "focusable": true,
-            "empty": "message",
-            "emptyText": "This PC's games appear here once it's paired, and any of them that this profile may play.",
-            "emptyHint": "An administrator pairs it from its page."
-          },
-          "source": {
-            "type": "wittyrigs.rig",
-            "part": "games",
-            "mode": "play",
-            "library": "$item"
-          },
+          "id": "games-play-wrap",
+          "component": "Stack",
+          "props": {},
+          "children": [
+            {
+              "id": "games-play",
+              "component": "Grid",
+              "props": {
+                "title": "Games on this PC ({count})",
+                "cardStyle": "game",
+                "cardSize": "m",
+                "focusable": true,
+                "empty": "message",
+                "emptyText": "This PC's games appear here once it's paired, and any of them that this profile may play.",
+                "emptyHint": "An administrator pairs it from its page."
+              },
+              "source": {
+                "type": "wittyrigs.rig",
+                "part": "games",
+                "mode": "play",
+                "library": "$item"
+              }
+            }
+          ],
           "when": {
             "platform": [
               "web",
@@ -570,23 +577,30 @@
           }
         },
         {
-          "id": "games-start",
-          "component": "Grid",
-          "props": {
-            "title": "Games on this PC ({count})",
-            "cardStyle": "game",
-            "cardSize": "m",
-            "focusable": true,
-            "empty": "message",
-            "emptyText": "This PC's games appear here once it's paired, and any of them that this profile may play.",
-            "emptyHint": "An administrator pairs it from its page."
-          },
-          "source": {
-            "type": "wittyrigs.rig",
-            "part": "games",
-            "mode": "start",
-            "library": "$item"
-          },
+          "id": "games-start-wrap",
+          "component": "Stack",
+          "props": {},
+          "children": [
+            {
+              "id": "games-start",
+              "component": "Grid",
+              "props": {
+                "title": "Games on this PC ({count})",
+                "cardStyle": "game",
+                "cardSize": "m",
+                "focusable": true,
+                "empty": "message",
+                "emptyText": "This PC's games appear here once it's paired, and any of them that this profile may play.",
+                "emptyHint": "An administrator pairs it from its page."
+              },
+              "source": {
+                "type": "wittyrigs.rig",
+                "part": "games",
+                "mode": "start",
+                "library": "$item"
+              }
+            }
+          ],
           "when": {
             "platform": [
               "ios",
