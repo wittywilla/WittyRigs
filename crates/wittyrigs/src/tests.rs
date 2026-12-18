@@ -350,8 +350,7 @@ fn settings_are_kept_to_their_ranges() {
     assert_eq!(Settings::from_values(&Default::default()).max_streams, 2);
     assert_eq!(Settings::from_values(&v("maxStreams", 99.into())).max_streams, 16);
     assert_eq!(Settings::from_values(&v("maxStreams", 5.into())).max_streams, 5);
-    assert_eq!(Settings::from_values(&v("udpPort", 80.into())).udp_port, 0);
-    assert_eq!(Settings::from_values(&v("udpPort", 40000.into())).udp_port, 40000);
+    assert_eq!(Settings::from_values(&v("udpPort", 40000.into())).media_port, 0, "the port is granted, not a setting");
 }
 
 #[test]

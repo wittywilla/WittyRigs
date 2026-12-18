@@ -23,6 +23,8 @@ Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The m
 
 `wittycouch` also builds as a library exposing `relay` and `play`; `#[cfg(test)]` was removed from `Session::counts` and the `frame` helper (commit 5a767db on rust-0.10).
 
+The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan` for one UDP port (46801, apart from WittyCouch's so both can run), `settings_of` reads what the host granted and `wittycouch::relay::net::media_port` picks it. There is no `udpPort` setting.
+
 ## Rows
 
 | Row | Status | Proof | Note |

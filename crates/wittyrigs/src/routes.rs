@@ -53,13 +53,18 @@ pub fn busy() -> bool {
 
 /// The settings an administrator left.
 pub async fn settings_of(cx: &Cx) -> Settings {
-    match cx.host().get_settings().await {
+    let mut set = match cx.host().get_settings().await {
         Ok(s) => Settings::from_values(&s.values),
         Err(e) => {
             eprintln!("wittyrigs: settings: {e}");
             Settings::default()
         }
+    };
+    match cx.host().grants().await {
+        Ok(g) => set.media_port = wittycouch::relay::net::media_port(&g),
+        Err(e) => eprintln!("wittyrigs: grants: {e}"),
     }
+    set
 }
 
 /// The host, as the module and as the person.
