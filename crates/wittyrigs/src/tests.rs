@@ -1188,12 +1188,21 @@ fn a_command_answers_with_an_answer_never_nothing() {
     assert_eq!(serde_json::to_value(refresh()).unwrap(), json!({"refresh": true}));
     assert_eq!(serde_json::to_value(errors("address", "Not a PC")).unwrap(), json!({"errors": {"address": "Not a PC"}}));
     let q = witty::module::CommandRequest {
-        params: [("name", json!("Den")), ("address", json!(" ")), ("mac", json!("")), ("remoteAddress", json!("")), ("confirmPublic", json!(true))]
-            .into_iter()
-            .map(|(k, v)| (k.to_owned(), v))
-            .collect(),
+        params: [
+            ("name", json!("Den")),
+            ("address", json!(" ")),
+            ("mac", json!("")),
+            ("remoteAddress", json!("")),
+            ("confirmPublic", json!(true)),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v))
+        .collect(),
         ..Default::default()
     };
     let u = update_of(&q);
-    assert_eq!((u.name.as_deref(), u.address, u.mac, u.remote_address.as_deref(), u.confirm_public), (Some("Den"), None, None, Some(""), true));
+    assert_eq!(
+        (u.name.as_deref(), u.address, u.mac, u.remote_address.as_deref(), u.confirm_public),
+        (Some("Den"), None, None, Some(""), true)
+    );
 }
