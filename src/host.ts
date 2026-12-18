@@ -23,22 +23,11 @@ export type Bridge = {
   close: (result?: unknown) => Promise<unknown>
 }
 
-/** The operations of api.json the pages call. */
+/** The operations of api.json the player calls. */
 export const OPS = {
   stream: 'rigsStream',
   webrtc: 'rigsWebrtc',
   end: 'rigsEnd',
-  list: 'rigsList',
-  find: 'rigsFind',
-  add: 'rigsAdd',
-  update: 'rigsUpdate',
-  remove: 'rigsRemove',
-  pair: 'rigsPair',
-  pairStatus: 'rigsPairStatus',
-  pairCancel: 'rigsPairCancel',
-  devicePin: 'rigsDevicePin',
-  wake: 'rigsWake',
-  sync: 'rigsSync',
 } as const
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '').slice(0, max)
@@ -67,6 +56,3 @@ export function applyTheme(theme: unknown) {
     if (/^(--)?[a-z0-9-]{1,40}$/.test(k)) root.style.setProperty(k.startsWith('--') ? k : '--' + k, String(v))
   }
 }
-
-/** The address a found PC is added by. */
-export const addressOf = (f: { address: string; port: number }) => (f.port && f.port !== 47989 ? `${f.address}:${f.port}` : f.address)

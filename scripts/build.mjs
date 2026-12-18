@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
-// Builds the views of WittyRigs (views.play and views.manage in witty.json) into the folders their `root`s
+// Builds the views of WittyRigs (views.play in witty.json) into the folders their `root`s
 // name: web/dist/<view>/ with an index.html, one script and one stylesheet. A view runs under strict
 // content rules, so the page has no inline script or style and loads nothing from outside.
 //
@@ -14,7 +14,6 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
 export const views = {
   play: { title: 'Play', entry: 'src/view-play.tsx' },
-  manage: { title: 'Game PCs', entry: 'src/view-manage.tsx' },
 }
 
 const page = (title) => `<!doctype html>
@@ -60,5 +59,5 @@ export async function buildViews(out = join(root, 'web/dist')) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await buildViews()
-  console.log('Built web/dist/play and web/dist/add')
+  console.log('Built web/dist/play')
 }

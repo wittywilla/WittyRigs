@@ -16,11 +16,10 @@ use crate::{
 };
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::json;
 use std::sync::{Arc, OnceLock};
 use witty::{
     Cx,
-    host::LibraryRemoved,
     module::{Event, SourceAnswer, SourceRequest, Uninstall},
     web::{IntoResponse, Path, Query, Response, Router, StatusCode, get, header, patch, post},
 };
@@ -151,7 +150,9 @@ async fn update(cx: Cx, Path(id): Path<String>, body: Bytes) -> Result<Response,
     let (a, who, h) = gate(&cx).await?;
     crate::rigs::admin(&who)?;
     let b: UpdateBody = parse(&body, SMALL)?;
-    let u = Update { name: b.name, address: b.address, remote_address: b.remote_address, mac: b.mac, confirm_public: b.confirm_public };
+    // A form sends every control, so an empty address or hardware address means "as it is".
+    let keep = |v: Option<String>| v.filter(|s| !s.trim().is_empty());
+    let u = Update { name: b.name, address: keep(b.address), remote_address: b.remote_address, mac: keep(b.mac), confirm_public: b.confirm_public };
     Ok(reply(200, &a.update(&who, &h, &id, u).await?))
 }
 
@@ -322,19 +323,13 @@ pub async fn source(cx: Cx, name: &'static str, req: SourceRequest) -> Result<So
 
 /// `user.deleted`: that person's streams end.
 pub async fn user_deleted(_cx: Cx, e: Event) -> Result<(), witty::Problem> {
-    if let Some(user) = e.data.get("user").and_then(Value::as_i64).filter(|u| *u > 0) {
-        app().map_err(|f| f.problem())?.end_streams_of(user);
-    }
+    app().map_err(|f| f.problem())?.account_deleted(&e);
     Ok(())
 }
 
 /// `library.removed`: the PC that held that library goes with it.
 pub async fn library_removed(_cx: Cx, e: Event) -> Result<(), witty::Problem> {
-    if let Ok(r) = serde_json::from_value::<LibraryRemoved>(e.data)
-        && !r.library.is_empty()
-    {
-        app().map_err(|f| f.problem())?.library_gone(&r.library).await;
-    }
+    app().map_err(|f| f.problem())?.library_removed(e).await;
     Ok(())
 }
 

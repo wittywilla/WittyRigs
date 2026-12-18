@@ -64,9 +64,9 @@ test('every route the pages call is one api.json documents', () => {
   for (const f of sources) for (const m of read(`src/${f}`).matchAll(/\.call(?:<[^()]*>)?\(\s*(?:'(\w+)'|OPS\.(\w+))/g)) used.add(m[1] ?? m[2])
   const ops = new Map([...read('src/host.ts').matchAll(/(\w+): '(rigs\w+)'/g)].map((m) => [m[1], m[2]]))
   const names = [...used].map((n) => ops.get(n) ?? n).sort()
-  assert.deepEqual(names, ['rigsAdd', 'rigsDevicePin', 'rigsEnd', 'rigsFind', 'rigsList', 'rigsPair', 'rigsPairCancel', 'rigsPairStatus', 'rigsRemove', 'rigsStream', 'rigsSync', 'rigsUpdate', 'rigsWebrtc'])
+  assert.deepEqual(names, ['rigsEnd', 'rigsStream', 'rigsWebrtc'])
   for (const n of names) assert.ok(operations.get(n), n)
-  for (const n of ['rigsAdd', 'rigsFind', 'rigsDevicePin', 'rigsPair', 'rigsRemove', 'rigsUpdate']) assert.equal(operations.get(n).op['x-witty-auth'], 'admin', n)
+  for (const n of ['rigsAdd', 'rigsFind', 'rigsDevicePin', 'rigsPair', 'rigsRemove', 'rigsUpdate']) assert.equal(operations.get(n).op['x-witty-auth'], 'admin', n, 'the screens call it')
   assert.ok(operations.get('rigsEnd').op.parameters.some((p) => p.name === 'quit'), 'ending can quit the game')
   assert.match(read('src/host.ts'), /quit: 1/)
 })
@@ -76,7 +76,7 @@ test('the pages reach nothing but the bridge', () => {
     const text = read(`src/${f}`)
     assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|indexedDB|document\.cookie|createObjectURL|\.download\b|window\.open/.test(text), `src/${f} makes no request of its own`)
   }
-  for (const f of ['manage.css', 'player.css']) assert.ok(!/@import|url\(\s*["']?(?:https?:)?\/\//.test(read(`src/${f}`)), f)
+  for (const f of ['player.css']) assert.ok(!/@import|url\(\s*["']?(?:https?:)?\/\//.test(read(`src/${f}`)), f)
   assert.match(read('src/Player.tsx'), /new RTCPeerConnection\(\)/, 'no STUN or TURN server of its own is named')
 })
 
@@ -99,6 +99,7 @@ test('the screens name views, sources and pages that exist, and the play page is
   const walk = (s, f) => { f(s); (s.children ?? []).forEach((c) => walk(c, f)) }
   for (const p of screens.pages) for (const s of p.sections) walk(s, (n) => {
     if (n.component === 'NativeView') assert.ok(manifest.views[n.props.view.replace('wittyrigs.', '')], n.props.view)
+    assert.notEqual(n.props?.view, 'wittyrigs.manage', 'the PCs are managed in screens, not in a page')
     if (n.source) assert.ok(screens.sources.some((x) => x.type === n.source.type), n.source.type)
   })
   assert.equal(pages.get('wittyrigs-play').frame, 'fullscreen')

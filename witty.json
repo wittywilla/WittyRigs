@@ -83,11 +83,6 @@
         "autoplay"
       ],
       "fallback": false
-    },
-    "manage": {
-      "root": "web/dist/manage",
-      "title": "Game PCs",
-      "fallback": false
     }
   },
   "events": {

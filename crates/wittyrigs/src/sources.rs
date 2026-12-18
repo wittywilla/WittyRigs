@@ -8,7 +8,7 @@
 
 use crate::{
     app::App,
-    library::Hosts,
+    library::{self, Hosts},
     rigs::RigView,
     settings::Who,
     store::Rig,
@@ -32,11 +32,27 @@ pub const FOUND: &str = "wittyrigs.found";
 pub const LOCAL: &str = "wittyrigs.local";
 /// The ways to play one game.
 pub const PLAY: &str = "wittyrigs.play";
+/// One game, as the top of its page draws it.
+pub const GAME: &str = "wittyrigs.game";
+/// The controls that add a PC by its address.
+pub const ADD_FORM: &str = "wittyrigs.addForm";
+/// The controls that change a PC's name and addresses.
+pub const EDIT_FORM: &str = "wittyrigs.editForm";
+/// The controls that pair a Moonlight app with a PC.
+pub const DEVICE_FORM: &str = "wittyrigs.deviceForm";
 
 /// The page of one PC.
 pub const PAGE_RIG: &str = "wittyrigs-rig";
 /// The page that plays a game.
 pub const PAGE_PLAY: &str = "wittyrigs-play";
+/// The page of a game's ways to play.
+pub const PAGE_GAME: &str = "wittyrigs-game";
+/// The page that adds a PC by its address.
+pub const PAGE_ADD: &str = "wittyrigs-add";
+/// The page that changes a PC's name and addresses.
+pub const PAGE_EDIT: &str = "wittyrigs-edit";
+/// The page that pairs a Moonlight app with a PC.
+pub const PAGE_DEVICE: &str = "wittyrigs-device";
 
 /// Wake a PC.
 pub const CMD_WAKE: &str = "wittyrigs.rig.wake";
@@ -58,6 +74,12 @@ pub const CMD_SHOW: &str = "wittyrigs.app.show";
 pub const CMD_HIDE: &str = "wittyrigs.app.hide";
 /// Start a game on its PC.
 pub const CMD_START: &str = "wittyrigs.game.start";
+/// Add a PC by the address typed.
+pub const CMD_NEW: &str = "wittyrigs.rig.new";
+/// Change a PC's name and addresses.
+pub const CMD_UPDATE: &str = "wittyrigs.rig.update";
+/// Pair a Moonlight app with a PC.
+pub const CMD_DEVICE: &str = "wittyrigs.rig.device";
 /// Offer this server's own Sunshine.
 pub const CMD_LOCAL_ON: &str = "wittyrigs.local.on";
 /// Stop offering it.
@@ -162,15 +184,7 @@ impl App {
         match source {
             RIGS => self.rig_list_rows(who, h).await,
             RIG => {
-                let rig = match (param(req, "rig").parse::<i64>(), param(req, "library")) {
-                    (Ok(id), _) => self.store.get(id),
-                    (_, lib) if !lib.is_empty() => self.store.by_library(&lib),
-                    _ => None,
-                };
-                let Some(rig) = rig else { return Vec::new() };
-                if !self.visible(who, h, &rig).await {
-                    return Vec::new();
-                }
+                let Some(rig) = self.rig_of(who, h, req).await else { return Vec::new() };
                 match param(req, "part").as_str() {
                     "games" => self.game_rows(h, &rig, &param(req, "mode")).await,
                     "apps" if who.admin => app_rows(&rig),
@@ -181,8 +195,31 @@ impl App {
             FOUND if who.admin => self.found_rows(who).await,
             LOCAL if who.admin => self.local_rows(who, h).await,
             PLAY => self.play_rows(who, h, req).await,
+            GAME => self.game_head(who, h, req).await,
+            ADD_FORM if who.admin => add_form(),
+            EDIT_FORM if who.admin => match self.rig_of(who, h, req).await {
+                Some(rig) => self.edit_form(who, &rig).await,
+                None => Vec::new(),
+            },
+            DEVICE_FORM if who.admin => match self.rig_of(who, h, req).await {
+                Some(rig) => device_form(&rig),
+                None => Vec::new(),
+            },
             _ => Vec::new(),
         }
+    }
+
+    /// The PC a request is about, when this person may see it: by its number (`rig`), its library
+    /// (`library`) or one of its games (`game`).
+    async fn rig_of(&self, who: &Who, h: &Hosts, req: &SourceRequest) -> Option<Rig> {
+        let game = param(req, "game");
+        let rig = match (param(req, "rig").parse::<i64>(), param(req, "library")) {
+            (Ok(id), _) => self.store.get(id),
+            (_, lib) if !lib.is_empty() => self.store.by_library(&lib),
+            _ if !game.is_empty() => library::game_of(&h.me, &self.store, &game).await.ok().map(|g| g.0),
+            _ => None,
+        }?;
+        self.visible(who, h, &rig).await.then_some(rig)
     }
 
     async fn rig_list_rows(&self, who: &Who, h: &Hosts) -> Vec<Row> {
@@ -216,13 +253,22 @@ impl App {
         let mut switch =
             row("enabled", "Offer this server's games", "Its Sunshine's games become a library, played like any game PC's.", "settings");
         switch.insert("control".into(), json!({ "type": "switch", "value": st.enabled }));
-        switch.insert("action".into(), json!({ "type": "command", "op": op, "item": "local", "params": {} }));
+        let mut act = json!({ "type": "command", "op": op, "item": "local", "params": {} });
+        if !st.enabled {
+            act["confirm"] = json!(format!(
+                "Sunshine is a separate program under the {} licence, and WittyRigs doesn't include it. Offer this server's games?",
+                st.license
+            ));
+        }
+        switch.insert("action".into(), act);
         let installed = if st.installed.is_empty() {
             format!("Not found on this server. Install Sunshine ({}) from {}.", st.license, st.source)
         } else {
             "Installed on this server.".to_owned()
         };
-        let mut out = vec![switch, row("installed", "Sunshine", &installed, "info")];
+        let mut licence = row("licence", &format!("Sunshine is {}", st.license), "A free program from its own project, not part of WittyRigs. Its source is there.", "info");
+        licence.insert("action".into(), json!({ "type": "external", "url": st.source }));
+        let mut out = vec![switch, row("installed", "Sunshine", &installed, "info"), licence];
         if st.enabled {
             let running = if st.running { "Running." } else { "Not running. Start Sunshine on this server." };
             out.push(row("running", "Sunshine on this server", running, "info"));
@@ -258,6 +304,15 @@ impl App {
         }
         if !who.admin {
             return out;
+        }
+        let link = |id: &str, title: &str, sub: &str, icon: &str, page: &str| {
+            let mut r = row(id, title, sub, icon);
+            r.insert("route".into(), json!(format!("/page/{page}?item={}&name={}", rig.id, escape(&rig.name))));
+            r
+        };
+        out.push(link("edit", "Name and addresses", "What it's called here, where it is, and where from away from home.", "settings", PAGE_EDIT));
+        if v.paired {
+            out.push(link("device", "Pair a Moonlight app", "Types the PIN a Moonlight app shows into Sunshine on that PC.", "plug", PAGE_DEVICE));
         }
         let p = self.pairing_of(rig.id);
         if p.state == "waiting" {
@@ -295,24 +350,67 @@ impl App {
         out
     }
 
-    /// A PC's games this person may see: each opens the player, or starts the game on the PC.
+    /// A PC's games this person may see, by title: each opens the player, or starts the game on the PC.
     async fn game_rows(&self, h: &Hosts, rig: &Rig, mode: &str) -> Vec<Row> {
         let q = ListItemsParams { library: Some(rig.library.clone()), limit: Some(500), ..ListItemsParams::default() };
         let Ok(page) = h.me.list_items(&q).await else { return Vec::new() };
-        page.items
+        let mut items = page.items;
+        items.sort_by_cached_key(|it| it.title.to_lowercase());
+        items
             .iter()
             .map(|it| {
-                let mut r = row(&it.id, &it.title, "", "game");
+                let mut r = row(&it.id, &it.title, &format!("Plays on {}", rig.name), "game");
                 r.insert("kind".into(), json!("game"));
+                if let Some(p) = it.poster.as_deref().and_then(picture) {
+                    r.insert("images".into(), json!({ "poster": p }));
+                }
                 if mode == "play" {
                     r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={}&name={}", it.id, escape(&it.title))));
                     r
                 } else {
-                    r.insert("subtitle".into(), json!(format!("Starts it on {}; then Resume in Moonlight.", rig.name)));
+                    r.insert("badges".into(), json!(["On the PC"]));
                     command(r, CMD_START, &it.id, "", &[])
                 }
             })
             .collect()
+    }
+
+    /// The top of a game's page: its cover, its name, where it plays and how that PC is, opening
+    /// the player.
+    async fn game_head(&self, who: &Who, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
+        let Ok((rig, _, title)) = self.game(who, h, &param(req, "item")).await else { return Vec::new() };
+        let item = param(req, "item");
+        let v = self.view_of(who, &rig).await;
+        let mut r = row(&item, &title, &format!("Plays on {}", rig.name), "game");
+        r.insert("kind".into(), json!("game"));
+        r.insert("overview".into(), json!(format!("{}: {}", state_label(&v.state), line(&v))));
+        r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={item}&name={}", escape(&title))));
+        if let Ok(it) = h.me.get_item(&item, &witty::host::GetItemParams::default()).await
+            && let Some(p) = it.poster.as_deref().and_then(picture)
+        {
+            r.insert("images".into(), json!({ "poster": p }));
+        }
+        vec![r]
+    }
+
+    async fn edit_form(&self, who: &Who, rig: &Rig) -> Vec<Row> {
+        let v = self.view_of(who, rig).await;
+        let mut out = vec![
+            field("name", "Name", "What it's called here, and its library.", "settings", &rig.name),
+            field(
+                "remoteAddress",
+                "Address away from home",
+                "Where Moonlight reaches it from outside your network, such as a VPN address. Left empty, there is none.",
+                "globe",
+                v.remote_address.as_deref().unwrap_or(""),
+            ),
+            field("mac", "Hardware address", "Only to type in when it can't tell this server itself, such as aa:bb:cc:dd:ee:ff. Left empty, it stays as it is.", "plug", ""),
+        ];
+        if !rig.is_local() {
+            out.insert(1, field("address", "Address", "Where this server finds it: a name or number, and a port only when it isn't the usual one.", "devices", &v.address.unwrap_or_default()));
+            out.push(switch("confirmPublic", "It's on the internet", "Needed to save an address on the internet, which opens the PC's streaming ports to everyone. A VPN is much safer.", "warning"));
+        }
+        out
     }
 
     /// The ways to play one game, for a kind of app (`mode`: `page` where a page can play, else `client`).
@@ -372,4 +470,50 @@ fn app_rows(rig: &Rig) -> Vec<Row> {
             command(r, if a.shown { CMD_HIDE } else { CMD_SHOW }, &id, "", &[("app", &a.id.to_string())])
         })
         .collect()
+}
+
+/// A row with a text field.
+fn field(name: &str, title: &str, sub: &str, icon: &str, value: &str) -> Row {
+    let mut r = row(name, title, sub, icon);
+    r.insert("control".into(), json!({ "type": "field", "name": name, "value": value }));
+    r
+}
+
+/// A row with a switch, off.
+fn switch(name: &str, title: &str, sub: &str, icon: &str) -> Row {
+    let mut r = row(name, title, sub, icon);
+    r.insert("control".into(), json!({ "type": "switch", "name": name, "value": false }));
+    r
+}
+
+/// What adds a PC by its address.
+fn add_form() -> Vec<Row> {
+    vec![
+        field("address", "Address", "Its name or number on your network, with a port only when it isn't the usual one. It has to answer as Sunshine.", "devices", ""),
+        field("name", "Name", "What to call it. Left empty, it keeps the name Sunshine gives it.", "settings", ""),
+        switch("confirmPublic", "Add it anyway if it's on the internet", "An address on the internet opens the PC's streaming ports to everyone. A VPN is much safer.", "warning"),
+    ]
+}
+
+/// What pairs a Moonlight app with a PC, through Sunshine's own page there.
+fn device_form(rig: &Rig) -> Vec<Row> {
+    let mut password = field("password", "Sunshine's password", &format!("The one for Sunshine on {}. It is used once and never kept.", rig.name), "user", "");
+    if let Some(c) = password.get_mut("control").and_then(Value::as_object_mut) {
+        c.insert("secret".into(), json!(true));
+    }
+    vec![
+        field("pin", "PIN", "The four digits the Moonlight app shows.", "info", ""),
+        field("device", "Name of the app's device", "Such as Living room TV. Left empty, Sunshine names it.", "settings", ""),
+        field("username", "Sunshine's user name", "", "user", ""),
+        password,
+    ]
+}
+
+/// The path of a picture the host keeps, as a card names it.
+fn picture(poster: &str) -> Option<String> {
+    let p = poster.trim().trim_start_matches('/');
+    if p.is_empty() || p.contains("..") {
+        return None;
+    }
+    Some(if p.starts_with("api/") { format!("/{p}") } else { format!("/api/v1/images/{p}") })
 }

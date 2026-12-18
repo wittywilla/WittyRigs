@@ -2,7 +2,7 @@
 // Copyright (C) 2026 WittyWilla and contributors
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addressOf, OPS, rigsHost } from '../src/host.ts'
+import { OPS, rigsHost } from '../src/host.ts'
 
 const bridge = (params) => {
   const calls = []
@@ -31,10 +31,4 @@ test('a page opened with no game, or with anything else in its place, plays noth
   for (const params of [{}, { item: '' }, { item: '1/../2' }, { item: '7?x=1' }, { item: {} }]) assert.equal(rigsHost(bridge(params)), null, JSON.stringify(params))
   assert.equal(rigsHost(bridge({ item: 4 })).title, 'Game', 'numbers pass, with a title of its own')
   assert.ok(Object.values(OPS).every((o) => o.startsWith('rigs')))
-})
-
-test('a found PC is added by the address that reaches it', () => {
-  assert.equal(addressOf({ address: '10.0.0.5', port: 47989 }), '10.0.0.5')
-  assert.equal(addressOf({ address: '10.0.0.5', port: 0 }), '10.0.0.5')
-  assert.equal(addressOf({ address: '10.0.0.5', port: 48000 }), '10.0.0.5:48000')
 })

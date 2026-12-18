@@ -23,6 +23,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
+use witty::{host::LibraryRemoved, module::Event};
 use wittycouch::relay::{Launcher, Session, Transports};
 use wittycouch_gamestream::{CancelToken, Client, Error, Found, Identity, Info, Policy, parse_mac};
 
@@ -316,6 +317,22 @@ impl App {
         let streams: Vec<_> = self.st().sessions.values().filter(|s| s.user == user).cloned().collect();
         for s in streams {
             s.session.close();
+        }
+    }
+
+    /// The host's `user.deleted` event, which names the account (`user`): its streams end.
+    pub fn account_deleted(&self, e: &Event) {
+        if let Some(user) = e.data.get("user").and_then(serde_json::Value::as_i64).filter(|u| *u > 0) {
+            self.end_streams_of(user);
+        }
+    }
+
+    /// The host's `library.removed` event, which names the library (`library`): the PC that held it goes too.
+    pub async fn library_removed(&self, e: Event) {
+        if let Ok(r) = serde_json::from_value::<LibraryRemoved>(e.data)
+            && !r.library.is_empty()
+        {
+            self.library_gone(&r.library).await;
         }
     }
 }

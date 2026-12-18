@@ -1,7 +1,7 @@
 {
   "name": "@wittywilla/wittyrigs",
   "version": "0.10.0-alpha.1",
-  "description": "The pages of WittyRigs: the player for a game PC's streams, and the page that manages PCs. Views of module API 7.",
+  "description": "The pages of WittyRigs: the player for a game PC's streams. A view of module API 7.",
   "license": "AGPL-3.0-or-later",
   "author": "WittyWilla (https://github.com/wittywilla)",
   "type": "module",
