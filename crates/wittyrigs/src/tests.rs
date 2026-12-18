@@ -1084,7 +1084,12 @@ async fn the_media_plan_is_the_udp_grant_or_tcp_only() {
     };
     let lan = "network.listen.lan";
     let grant = |capability: &str, granted: bool, protocol, port: i64| Grants {
-        grants: vec![Grant { capability: capability.into(), granted, ports: vec![PortRange { protocol, from: port, to: port }], ..Grant::default() }],
+        grants: vec![Grant {
+            capability: capability.into(),
+            granted,
+            ports: vec![PortRange { protocol, from: port, to: port }],
+            ..Grant::default()
+        }],
     };
     let rig = setup().await;
     let plan = |g: &Grants| rig.app.media_plan(&Settings { media_port: g.port(lan, Udp), ..Settings::default() });
