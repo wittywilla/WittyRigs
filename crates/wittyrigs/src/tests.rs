@@ -1128,10 +1128,10 @@ async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
     assert!(without.methods.iter().any(|m| m.kind == "steps"), "the other ways stay");
     // The game's rows: no way into the player, but it can still be started on the PC.
     let play = SourceRequest { params: [("item".to_owned(), json!(item)), ("mode".to_owned(), json!("page"))].into(), ..Default::default() };
-    let rows = r.app.rows(&person(), &none, sources::PLAY, &play).await;
+    let rows = r.app.rows(&person(), &none, &r.admin, sources::PLAY, &play).await;
     assert!(rows.iter().all(|x| x["id"] != "play"), "no Play here: {rows:?}");
     assert!(rows.iter().any(|x| x["id"] == "start"), "{rows:?}");
-    let head = r.app.rows(&person(), &none, sources::GAME, &play).await;
+    let head = r.app.rows(&person(), &none, &r.admin, sources::GAME, &play).await;
     assert!(head[0].get("route").is_none(), "{head:?}");
     // Starting one in the page anyway is refused with a problem that says what to do.
     let e = r.app.stream(&person(), &none, &r.admin, &item, PlayRequest::default()).await.map(drop).expect_err("refused");
