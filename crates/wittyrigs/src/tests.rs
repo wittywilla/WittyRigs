@@ -138,29 +138,32 @@ impl HostApi for Fake {
     }
 }
 
-/// Everything the fake stream was asked, and what it said when it started: the relay's own launcher
-/// seam (`wittycouch::relay::Launcher`) with a PC's stream standing behind it that needs no PC.
+/// What the fake streams were asked: the relay's own launcher seam (`wittycouch::relay::Launcher`)
+/// with a PC's stream standing behind it that needs no PC.
 #[derive(Default)]
 struct FakeStream {
     configs: Mutex<Vec<StreamConfig>>,
     inputs: Mutex<Vec<Input>>,
+}
+
+/// One stream: it says it started, and ends when stopped.
+struct Stream {
+    shared: Arc<FakeStream>,
     stopped: AtomicBool,
     events: Mutex<Option<mpsc::Sender<StreamEvent>>>,
 }
 
-struct Stream(Arc<FakeStream>);
-
 impl HostStream for Stream {
     fn send(&self, input: Input) -> Result<(), SendError> {
-        if self.0.stopped.load(Ordering::SeqCst) {
+        if self.stopped.load(Ordering::SeqCst) {
             return Err(SendError::Closed);
         }
-        self.0.inputs.lock().unwrap().push(input);
+        self.shared.inputs.lock().unwrap().push(input);
         Ok(())
     }
     fn stop(&self) {
-        self.0.stopped.store(true, Ordering::SeqCst);
-        self.0.events.lock().unwrap().take();
+        self.stopped.store(true, Ordering::SeqCst);
+        self.events.lock().unwrap().take();
     }
 }
 
@@ -168,7 +171,6 @@ fn fake_launcher(f: &Arc<FakeStream>) -> Launcher {
     let f = f.clone();
     Arc::new(move |config: StreamConfig| {
         let (tx, rx) = mpsc::channel(256);
-        f.stopped.store(false, Ordering::SeqCst);
         f.configs.lock().unwrap().push(config.clone());
         let _ = tx.try_send(StreamEvent::Started);
         let _ = tx.try_send(StreamEvent::VideoSetup { format: 1, width: config.width, height: config.height, fps: config.fps });
@@ -180,8 +182,7 @@ fn fake_launcher(f: &Arc<FakeStream>) -> Launcher {
             samples_per_frame: 240,
             mapping: [0, 1, 0, 0, 0, 0, 0, 0],
         }));
-        *f.events.lock().unwrap() = Some(tx);
-        (Arc::new(Stream(f.clone())), rx)
+        (Arc::new(Stream { shared: f.clone(), stopped: AtomicBool::new(false), events: Mutex::new(Some(tx)) }), rx)
     })
 }
 
