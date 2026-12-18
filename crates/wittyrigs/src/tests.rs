@@ -577,7 +577,7 @@ async fn streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server() {
     pc2.forget();
     r.app.forget_status(b.id);
     let big = Settings { max_streams: 4, ..Settings::default() };
-    let e = r.app.stream(&other, &big, &r.admin, &on_b, PlayRequest::default()).await.err().expect("refused");
+    let e = r.app.stream(&other, &big, &r.admin, &on_b, PlayRequest::default()).await.expect_err("refused");
     assert_eq!((e.status, e.flag), (409, Some("needPair")));
     // And anyone who may not see the game gets nothing.
     assert!(r.app.stream(&person(), &set, &r.kid, &on_a, PlayRequest::default()).await.is_err());
@@ -929,8 +929,9 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     assert!(by_id(&rows, "enabled")["action"].get("confirm").is_none());
     assert_eq!(by_id(&rows, "running")["subtitle"], "Running.");
     let local = r.app.store.local_rig().expect("its PC");
+    let local_id = local.id.to_string();
     assert!(
-        rows.iter().any(|x| x["id"] == local.id.to_string() && x["route"].as_str().is_some_and(|p| p.starts_with("/page/wittyrigs-rig"))),
+        rows.iter().any(|x| x["id"] == local_id && x["route"].as_str().is_some_and(|p| p.starts_with("/page/wittyrigs-rig"))),
         "{rows:?}"
     );
     assert_eq!(r.world.lock().unwrap().libraries.len(), 1);
@@ -1028,6 +1029,10 @@ fn every_page_asks_sources_that_exist_and_has_something_to_select() {
         for c in n["children"].as_array().into_iter().flatten() {
             walk(c, out);
         }
+    }
+    let ids: Vec<&str> = screens["pages"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap()).collect();
+    for page in [sources::PAGE_RIG, sources::PAGE_PLAY, sources::PAGE_GAME, sources::PAGE_ADD, sources::PAGE_EDIT, sources::PAGE_DEVICE] {
+        assert!(ids.contains(&page), "{page}");
     }
     for page in screens["pages"].as_array().unwrap() {
         let mut nodes = Vec::new();
