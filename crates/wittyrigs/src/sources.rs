@@ -10,7 +10,7 @@ use crate::{
     app::App,
     library::{self, Hosts},
     rigs::RigView,
-    settings::Who,
+    settings::{Settings, Who},
     store::Rig,
     ways::{self, Device},
 };
@@ -182,7 +182,7 @@ fn rig_row(v: &RigView) -> Row {
 
 impl App {
     /// The rows of a source, for this person.
-    pub async fn rows(&self, who: &Who, h: &Hosts, source: &str, req: &SourceRequest) -> Vec<Row> {
+    pub async fn rows(&self, who: &Who, set: &Settings, h: &Hosts, source: &str, req: &SourceRequest) -> Vec<Row> {
         if !who.allowed() {
             return Vec::new();
         }
@@ -191,7 +191,7 @@ impl App {
             RIG => {
                 let Some(rig) = self.rig_of(who, h, req).await else { return Vec::new() };
                 match param(req, "part").as_str() {
-                    "games" => self.game_rows(h, &rig, &param(req, "mode")).await,
+                    "games" => self.game_rows(h, &rig, &param(req, "mode"), set).await,
                     "apps" if who.admin => app_rows(&rig),
                     "apps" => Vec::new(),
                     _ => self.action_rows(who, &rig).await,
@@ -199,8 +199,8 @@ impl App {
             }
             FOUND if who.admin => self.found_rows(who).await,
             LOCAL if who.admin => self.local_rows(who, h).await,
-            PLAY => self.play_rows(who, h, req).await,
-            GAME => self.game_head(who, h, req).await,
+            PLAY => self.play_rows(who, set, h, req).await,
+            GAME => self.game_head(who, set, h, req).await,
             ADD_FORM if who.admin => add_form(),
             EDIT_FORM if who.admin => match self.rig_of(who, h, req).await {
                 Some(rig) => self.edit_form(who, &rig).await,
@@ -373,7 +373,7 @@ impl App {
     }
 
     /// A PC's games this person may see, by title: each opens the player, or starts the game on the PC.
-    async fn game_rows(&self, h: &Hosts, rig: &Rig, mode: &str) -> Vec<Row> {
+    async fn game_rows(&self, h: &Hosts, rig: &Rig, mode: &str, set: &Settings) -> Vec<Row> {
         let q = ListItemsParams { library: Some(rig.library.clone()), limit: Some(500), ..ListItemsParams::default() };
         let Ok(page) = h.me.list_items(&q).await else { return Vec::new() };
         let mut items = page.items;
@@ -386,7 +386,7 @@ impl App {
                 if let Some(p) = it.poster.as_deref().and_then(picture) {
                     r.insert("images".into(), json!({ "poster": p }));
                 }
-                if mode == "play" {
+                if mode == "play" && set.media_port.is_some() {
                     r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={}&name={}", it.id, escape(&it.title))));
                     r
                 } else {
@@ -399,14 +399,16 @@ impl App {
 
     /// The top of a game's page: its cover, its name, where it plays and how that PC is, opening
     /// the player.
-    async fn game_head(&self, who: &Who, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
+    async fn game_head(&self, who: &Who, set: &Settings, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
         let Ok((rig, _, title)) = self.game(who, h, &param(req, "item")).await else { return Vec::new() };
         let item = param(req, "item");
         let v = self.view_of(who, &rig).await;
         let mut r = row(&item, &title, &format!("Plays on {}", rig.name), "game");
         r.insert("kind".into(), json!("game"));
         r.insert("overview".into(), json!(format!("{}: {}", state_label(&v.state), line(&v))));
-        r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={item}&name={}", escape(&title))));
+        if set.media_port.is_some() {
+            r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={item}&name={}", escape(&title))));
+        }
         if let Ok(it) = h.me.get_item(&item, &witty::host::GetItemParams::default()).await
             && let Some(p) = it.poster.as_deref().and_then(picture)
         {
@@ -456,11 +458,11 @@ impl App {
     }
 
     /// The ways to play one game, for a kind of app (`mode`: `page` where a page can play, else `client`).
-    async fn play_rows(&self, who: &Who, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
+    async fn play_rows(&self, who: &Who, set: &Settings, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
         let item = param(req, "item");
         let (mode, os) = (param(req, "mode"), param(req, "os"));
         let dev = Device { client: if mode == "page" { "browser".into() } else { "android".into() }, os: os.clone(), away: false };
-        let Ok(v) = self.play_plan(who, h, &item, dev).await else { return Vec::new() };
+        let Ok(v) = self.play_plan(who, set, h, &item, dev).await else { return Vec::new() };
         let mut out = Vec::new();
         if !v.ready {
             out.push(row("state", "Not ready", &v.message, "warning"));

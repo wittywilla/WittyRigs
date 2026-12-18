@@ -172,7 +172,7 @@ impl App {
     }
 
     /// What this device can do to play this game. It starts nothing on the PC.
-    pub async fn play_plan(&self, who: &Who, h: &Hosts, item: &str, dev: Device) -> Res<PlayView> {
+    pub async fn play_plan(&self, who: &Who, set: &Settings, h: &Hosts, item: &str, dev: Device) -> Res<PlayView> {
         let (rig, app, title) = self.game(who, h, item).await?;
         let dev = dev.cleaned();
         let st = self.status(&rig).await;
@@ -204,7 +204,7 @@ impl App {
             .trim()
             .to_owned();
         }
-        let in_page = ready && self.may_join(&rig, &st, app, who.id, who.admin);
+        let in_page = set.media_port.is_some() && ready && self.may_join(&rig, &st, app, who.id, who.admin);
         Ok(PlayView {
             rig: view,
             game: GameView { id: item.into(), title },
@@ -238,6 +238,9 @@ impl App {
     /// Plays a PC's game in the page, for one person.
     pub async fn stream(self: &Arc<Self>, who: &Who, set: &Settings, h: &Hosts, item: &str, req: PlayRequest) -> Res<SessionView> {
         let (rig, app, title) = self.game(who, h, item).await?;
+        if set.media_port.is_none() {
+            return Err(Fail::udp_not_granted());
+        }
         let q = req.clean();
         let st = self.status_now(&rig).await;
         if !self.may_join(&rig, &st, app, who.id, who.admin) {

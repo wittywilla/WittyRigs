@@ -366,17 +366,17 @@ async fn the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_perso
     let v = paired(&r, &pc).await;
     let item = r.world.lock().unwrap().items.iter().find(|i| i.title == "Space Game").unwrap().id.clone();
     let plan =
-        r.app.play_plan(&person(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into(), away: false }).await.unwrap();
+        r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into(), away: false }).await.unwrap();
     assert!(plan.ready);
     assert_eq!(plan.methods[0].kind, "client");
     assert!(plan.methods.iter().any(|m| m.kind == "steps"));
     // Away from home with no address set: nothing a client app could use.
     let away =
-        r.app.play_plan(&person(), &r.admin, &item, Device { client: "desktop".into(), os: "mac".into(), away: true }).await.unwrap();
+        r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { client: "desktop".into(), os: "mac".into(), away: true }).await.unwrap();
     assert!(away.methods.iter().all(|m| m.args.is_empty() && m.text.is_empty()));
     assert!(!away.message.contains("127.0.0.1"));
     // Someone who may not see the game gets nothing.
-    assert!(r.app.play_plan(&person(), &r.kid, &item, Device::default()).await.is_err());
+    assert!(r.app.play_plan(&person(), &granted(), &r.kid, &item, Device::default()).await.is_err());
     // Starting it on the PC records who started it, who may then end it.
     r.app.start_on_pc(&person(), &r.admin, &item).await.unwrap();
     assert_eq!(pc.running(), 1);
@@ -516,7 +516,7 @@ async fn a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end() {
     let r = setup_with(streaming()).await;
     let pc = pc().await;
     let v = paired(&r, &pc).await;
-    let set = Settings::default();
+    let set = granted();
     let space = game_of(&r, v.id, "Space Game");
     // The sizes asked for are kept to their ranges, and the PC is told what is left.
     let q = PlayRequest { width: 99999, height: 1, fps: 100_000, bitrate: 1 };
@@ -565,7 +565,7 @@ async fn streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server() {
     let (pc1, pc2) = (pc().await, second_pc().await);
     let a = paired(&r, &pc1).await;
     let b = paired(&r, &pc2).await;
-    let set = Settings { max_streams: 1, ..Settings::default() };
+    let set = Settings { max_streams: 1, ..granted() };
     let on_a = game_of(&r, a.id, "Space Game");
     let on_b = game_of(&r, b.id, "Space Game");
     r.app.stream(&person(), &set, &r.admin, &on_a, PlayRequest::default()).await.unwrap();
@@ -577,7 +577,7 @@ async fn streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server() {
     // A PC that has forgotten this server is not streamed from, and the page is told to pair again.
     pc2.forget();
     r.app.forget_status(b.id);
-    let big = Settings { max_streams: 4, ..Settings::default() };
+    let big = Settings { max_streams: 4, ..granted() };
     let e = r.app.stream(&other, &big, &r.admin, &on_b, PlayRequest::default()).await.expect_err("refused");
     assert_eq!((e.status, e.flag), (409, Some("needPair")));
     // And anyone who may not see the game gets nothing.
@@ -597,7 +597,7 @@ async fn an_account_that_is_deleted_loses_its_streams_and_only_its_own() {
     let (pc1, pc2) = (pc().await, second_pc().await);
     let a = paired(&r, &pc1).await;
     let b = paired(&r, &pc2).await;
-    let set = Settings::default();
+    let set = granted();
     let mine = r.app.stream(&person(), &set, &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
     let other = Who { id: 3, admin: false, limits: Vec::new() };
     let theirs = r.app.stream(&other, &set, &r.admin, &game_of(&r, b.id, "Space Game"), PlayRequest::default()).await.unwrap();
@@ -649,7 +649,7 @@ async fn uninstalling_takes_the_data_and_the_libraries_only_when_asked() {
     paired(&r, &pc2).await;
     r.app.identity().await.unwrap();
     let stream =
-        r.app.stream(&person(), &Settings::default(), &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
+        r.app.stream(&person(), &granted(), &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
     let data = r.app.dir.clone();
     assert!(data.join("identity").exists() && data.join(crate::store::FILE).exists());
     // Keeping the data: only what is running stops.
@@ -676,7 +676,7 @@ async fn away_from_home_a_person_is_given_only_the_address_set_for_that() {
     let v = paired(&r, &pc).await;
     let item = game_of(&r, v.id, "Space Game");
     let away = |os: &str| Device { client: "desktop".into(), os: os.into(), away: true };
-    let plan = r.app.play_plan(&person(), &r.admin, &item, away("mac")).await.unwrap();
+    let plan = r.app.play_plan(&person(), &granted(), &r.admin, &item, away("mac")).await.unwrap();
     assert!(plan.methods.iter().all(|m| m.args.is_empty() && m.text.is_empty()), "no address, so nothing to use");
     assert!(plan.message.contains("private network"), "{}", plan.message);
     // An administrator sets one; only an administrator can.
@@ -685,12 +685,12 @@ async fn away_from_home_a_person_is_given_only_the_address_set_for_that() {
     let updated = r.app.update(&ADMIN, &r.admin, &v.id.to_string(), set("10.8.0.2")).await.unwrap();
     assert_eq!(updated.remote_address.as_deref(), Some("10.8.0.2"));
     assert!(r.app.rigs(&person(), &r.admin).await[0].remote_address.is_none(), "a person is not told where it is");
-    let plan = r.app.play_plan(&person(), &r.admin, &item, away("mac")).await.unwrap();
+    let plan = r.app.play_plan(&person(), &granted(), &r.admin, &item, away("mac")).await.unwrap();
     let said = serde_json::to_string(&plan.methods).unwrap();
     assert!(said.contains("10.8.0.2"), "{said}");
     assert!(!plan.message.contains("private network") && !said.contains("127.0.0.1"));
     // At home that address is not used (this PC is at the loopback, which means nothing to a person).
-    let home = r.app.play_plan(&person(), &r.admin, &item, Device { away: false, ..away("mac") }).await.unwrap();
+    let home = r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { away: false, ..away("mac") }).await.unwrap();
     assert!(!serde_json::to_string(&home.methods).unwrap().contains("10.8.0.2"));
     // And a blank clears it.
     let cleared = r.app.update(&ADMIN, &r.admin, &v.id.to_string(), set("")).await.unwrap();
@@ -707,7 +707,7 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
     let v = paired(&r, &pc).await;
     let lib = r.app.store.get(v.id).unwrap().library;
     let none = SourceRequest::default();
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::RIGS, &none).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIGS, &none).await;
     assert_eq!(rows.len(), 1);
     assert_eq!((&rows[0]["trailing"], &rows[0]["kind"]), (&json!("Ready"), &json!("view")));
     assert_eq!(rows[0]["route"], format!("/page/wittyrigs-rig?item={lib}&name=Den%20PC"));
@@ -720,15 +720,15 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
         ("error", "Needs a look"),
     ] {
         seed(&r, v.id, state, Some("Space Game").filter(|_| state == "busy"));
-        let rows = r.app.rows(&ADMIN, &r.admin, sources::RIGS, &none).await;
+        let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIGS, &none).await;
         assert_eq!(rows[0]["trailing"], label, "{state}");
     }
     assert_eq!(rows_subtitle(&r, v.id, "busy", Some("Space Game")).await, "Space Game is running.");
     // Someone who may see none of its games, or may not use games, sees nothing of it.
-    assert!(r.app.rows(&person(), &r.kid, sources::RIGS, &none).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.kid, sources::RIGS, &none).await.is_empty());
     let barred = Who { id: 2, admin: false, limits: vec!["games".into()] };
-    assert!(r.app.rows(&barred, &r.admin, sources::RIGS, &none).await.is_empty());
-    assert_eq!(r.app.rows(&person(), &r.admin, sources::RIGS, &none).await.len(), 1);
+    assert!(r.app.rows(&barred, &granted(), &r.admin, sources::RIGS, &none).await.is_empty());
+    assert_eq!(r.app.rows(&person(), &granted(), &r.admin, sources::RIGS, &none).await.len(), 1);
     // A page of them from where the cursor says, with its total.
     let all: Vec<Row> = (0..5).map(|i| [("id".to_owned(), json!(i.to_string()))].into()).collect();
     let page = |cursor: Option<&str>, limit: Option<i64>| {
@@ -743,7 +743,7 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
 
 async fn rows_subtitle(r: &Rig, rig: i64, state: &str, game: Option<&str>) -> String {
     seed(r, rig, state, game);
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::RIGS, &SourceRequest::default()).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIGS, &SourceRequest::default()).await;
     rows[0]["subtitle"].as_str().unwrap().to_owned()
 }
 
@@ -756,7 +756,7 @@ async fn a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may() {
     let part = |p: &str| asked(&[("rig", json!(v.id)), ("part", json!(p))]);
     // Ready: how it is, no wake, nothing to end; an administrator also gets its pages and to read again or remove.
     seed(&r, v.id, "online", None);
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::RIG, &part("actions")).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIG, &part("actions")).await;
     let state = by_id(&rows, "state");
     assert_eq!((&state["title"], &state["trailing"]), (&json!("Den PC"), &json!("Ready")));
     assert!(rows.iter().all(|x| x["id"] != "wake" && x["id"] != "quit"));
@@ -770,32 +770,32 @@ async fn a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may() {
     // Asleep and able to be woken: a wake row, for anyone who can see the PC.
     r.app.store.edit(v.id, |x| x.mac = "aa:bb:cc:dd:ee:02".into()).unwrap();
     seed(&r, v.id, "asleep", None);
-    let rows = r.app.rows(&person(), &r.admin, sources::RIG, &part("actions")).await;
+    let rows = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &part("actions")).await;
     assert_eq!(by_id(&rows, "wake")["action"]["op"], sources::CMD_WAKE);
     assert_eq!(by_id(&rows, "wake")["action"]["item"], id);
     assert_eq!(by_id(&rows, "state")["trailing"], "Asleep");
     assert!(rows.iter().all(|x| !["edit", "device", "sync", "remove", "pair", "quit"].contains(&x["id"].as_str().unwrap())), "{rows:?}");
     // Running a game: an administrator may end it, and is asked first; a person who didn't start it may not.
     seed(&r, v.id, "busy", Some("Space Game"));
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::RIG, &part("actions")).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIG, &part("actions")).await;
     assert_eq!(by_id(&rows, "state")["trailing"], "Playing");
     assert_eq!(by_id(&rows, "state")["subtitle"], "Space Game is running.");
     assert_eq!(by_id(&rows, "quit")["action"]["op"], sources::CMD_QUIT);
     assert!(by_id(&rows, "quit")["action"]["confirm"].as_str().unwrap().starts_with("End what's running"));
-    let rows = r.app.rows(&person(), &r.admin, sources::RIG, &part("actions")).await;
+    let rows = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &part("actions")).await;
     assert!(rows.iter().all(|x| x["id"] != "quit"));
     // Not paired: an administrator is offered to pair it, and while waiting is shown the PIN and a way to stop.
     seed(&r, v.id, "not-paired", None);
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::RIG, &part("actions")).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIG, &part("actions")).await;
     assert!(rows.iter().any(|x| x["id"] == "pair" || x["id"] == "sync"));
     let waiting = r.app.start_pair(&ADMIN, &r.admin, &id).await.unwrap();
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::RIG, &part("actions")).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIG, &part("actions")).await;
     assert_eq!(by_id(&rows, "pin")["title"], format!("PIN {}", waiting.pin));
     assert_eq!(by_id(&rows, "pair-cancel")["action"]["op"], sources::CMD_PAIR_CANCEL);
     r.app.pair_cancel(&ADMIN, &r.admin, &id).await.unwrap();
     // Anyone who may not see the PC is told nothing of it.
-    assert!(r.app.rows(&person(), &r.kid, sources::RIG, &part("actions")).await.is_empty());
-    assert!(r.app.rows(&ADMIN, &r.admin, sources::RIG, &asked(&[("rig", json!(999))])).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.kid, sources::RIG, &part("actions")).await.is_empty());
+    assert!(r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIG, &asked(&[("rig", json!(999))])).await.is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -806,17 +806,17 @@ async fn the_apps_and_the_games_grid_are_each_what_they_should_be() {
     let lib = r.app.store.get(v.id).unwrap().library;
     // Apps (administrators): everything the PC offers, each a switch to show it in the library or not.
     let q = |part: &str, mode: &str| asked(&[("library", json!(lib)), ("part", json!(part)), ("mode", json!(mode))]);
-    let apps = r.app.rows(&ADMIN, &r.admin, sources::RIG, &q("apps", "")).await;
+    let apps = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIG, &q("apps", "")).await;
     assert_eq!(apps.len(), 3);
     assert_eq!(by_id(&apps, "1")["control"]["value"], true);
     assert_eq!(by_id(&apps, "2")["control"]["value"], false, "a desktop stays out until asked");
     assert_eq!(by_id(&apps, "2")["action"]["op"], sources::CMD_SHOW);
     assert_eq!(by_id(&apps, "1")["action"]["op"], sources::CMD_HIDE);
     assert_eq!(by_id(&apps, "2")["action"]["params"]["app"], "2");
-    assert!(r.app.rows(&person(), &r.admin, sources::RIG, &q("apps", "")).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &q("apps", "")).await.is_empty());
     // The games: by title, each "Plays on" the PC, drawn as games, and opening the player where a page can play.
     r.world.lock().unwrap().items.iter_mut().for_each(|i| i.poster = Some(format!("items/{}/primary", i.id)));
-    let games = r.app.rows(&person(), &r.admin, sources::RIG, &q("games", "play")).await;
+    let games = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &q("games", "play")).await;
     let titles: Vec<_> = games.iter().map(|g| g["title"].as_str().unwrap()).collect();
     assert_eq!(titles, ["Farm Game", "Space Game"], "by title");
     for g in &games {
@@ -828,14 +828,14 @@ async fn the_apps_and_the_games_grid_are_each_what_they_should_be() {
         assert!(g.get("action").is_none());
     }
     // Where a page can't play (a phone or a television), a game starts on the PC.
-    let games = r.app.rows(&person(), &r.admin, sources::RIG, &q("games", "start")).await;
+    let games = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &q("games", "start")).await;
     for g in &games {
         assert_eq!(g["action"]["op"], sources::CMD_START);
         assert_eq!(g["action"]["item"], g["id"]);
         assert!(g.get("route").is_none());
     }
     // A person who may see no game of it sees none.
-    assert!(r.app.rows(&person(), &r.kid, sources::RIG, &q("games", "play")).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.kid, sources::RIG, &q("games", "play")).await.is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -847,7 +847,7 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     r.world.lock().unwrap().items.iter_mut().for_each(|i| i.poster = Some(format!("items/{}/primary", i.id)));
     seed(&r, v.id, "busy", Some("Space Game"));
     // The head of the page: the game, where it plays, how that PC is, and a way in to the player.
-    let head = r.app.rows(&person(), &r.admin, sources::GAME, &asked(&[("item", json!(item))])).await;
+    let head = r.app.rows(&person(), &granted(), &r.admin, sources::GAME, &asked(&[("item", json!(item))])).await;
     assert_eq!(head.len(), 1);
     assert_eq!(
         (&head[0]["title"], &head[0]["subtitle"], &head[0]["kind"]),
@@ -857,29 +857,29 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     assert!(head[0]["images"]["poster"].as_str().unwrap().starts_with("/api/"));
     assert_eq!(head[0]["route"], format!("/page/wittyrigs-play?item={item}&name=Space%20Game"));
     assert!(
-        r.app.rows(&person(), &r.kid, sources::GAME, &asked(&[("item", json!(item))])).await.is_empty(),
+        r.app.rows(&person(), &granted(), &r.kid, sources::GAME, &asked(&[("item", json!(item))])).await.is_empty(),
         "a game one may not see has no page"
     );
-    assert!(r.app.rows(&person(), &r.admin, sources::GAME, &asked(&[("item", json!("nothing"))])).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::GAME, &asked(&[("item", json!("nothing"))])).await.is_empty());
     // The card of its PC is found from the game.
-    let card = r.app.rows(&person(), &r.admin, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await;
+    let card = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await;
     assert_eq!(by_id(&card, "state")["trailing"], "Playing");
-    assert!(r.app.rows(&person(), &r.kid, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.kid, sources::RIG, &asked(&[("game", json!(item)), ("part", json!("actions"))])).await.is_empty());
     // The ways to play it for a page, and for a phone or a television.
     seed(&r, v.id, "online", None);
-    let page = r.app.rows(&person(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("page"))])).await;
+    let page = r.app.rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("page"))])).await;
     assert!(by_id(&page, "play")["route"].as_str().unwrap().starts_with("/page/wittyrigs-play?item="));
     assert_eq!(by_id(&page, "start")["action"]["op"], sources::CMD_START);
     assert!(page.iter().any(|x| x["id"] == "setup") && page.iter().any(|x| x["id"] == "get"));
     let client = r
         .app
-        .rows(&person(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client")), ("os", json!("tvos"))]))
+        .rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client")), ("os", json!("tvos"))]))
         .await;
     assert!(client.iter().all(|x| x["id"] != "play"), "a television has no page to play in");
     assert!(client.iter().any(|x| x["id"] == "start"));
     // Asleep: the ways say so, and don't offer to start it.
     seed(&r, v.id, "asleep", None);
-    let client = r.app.rows(&person(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client"))])).await;
+    let client = r.app.rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("client"))])).await;
     assert_eq!(by_id(&client, "state")["title"], "Not ready");
     assert!(client.iter().all(|x| x["id"] != "start"));
 }
@@ -889,16 +889,16 @@ async fn pcs_found_on_the_network_are_offered_to_administrators_alone() {
     let pc = pc().await;
     let found = wittycouch_gamestream::Found { name: "Den PC".into(), address: "127.0.0.1".into(), port: pc.port() };
     let r = setup_with(Tuning { found: Some(vec![found]), ..Tuning::default() }).await;
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::FOUND, &SourceRequest::default()).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::FOUND, &SourceRequest::default()).await;
     assert_eq!(rows.len(), 1);
     let addr = format!("127.0.0.1:{}", pc.port());
     assert_eq!(rows[0]["trailing"], "Add");
     assert_eq!(rows[0]["action"]["op"], sources::CMD_ADD);
     assert_eq!((&rows[0]["action"]["item"], &rows[0]["action"]["params"]["address"]), (&json!(addr), &json!(addr)));
-    assert!(r.app.rows(&person(), &r.admin, sources::FOUND, &SourceRequest::default()).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::FOUND, &SourceRequest::default()).await.is_empty());
     // Once added, it isn't offered again.
     r.app.add(&ADMIN, &r.admin, &addr, "", true).await.unwrap();
-    assert!(r.app.rows(&ADMIN, &r.admin, sources::FOUND, &SourceRequest::default()).await.is_empty());
+    assert!(r.app.rows(&ADMIN, &granted(), &r.admin, sources::FOUND, &SourceRequest::default()).await.is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -907,7 +907,7 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     let r = setup_with(Tuning { local_port: pc.port(), ..Tuning::default() }).await;
     let none = SourceRequest::default();
     // Off: a switch that asks first about the licence, and says whether it is installed.
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::LOCAL, &none).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::LOCAL, &none).await;
     let on = by_id(&rows, "enabled");
     assert_eq!((&on["control"]["type"], &on["control"]["value"]), (&json!("switch"), &json!(false)));
     assert_eq!(on["action"]["op"], sources::CMD_LOCAL_ON);
@@ -920,11 +920,11 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     assert!(by_id(&rows, "licence")["action"]["url"].as_str().unwrap().starts_with("https://"));
     assert!(rows.iter().all(|x| x["id"] != "running"), "nothing about a running one while it is off");
     // Nobody else is told anything.
-    assert!(r.app.rows(&person(), &r.admin, sources::LOCAL, &none).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::LOCAL, &none).await.is_empty());
     assert_eq!(code(r.app.set_local(&person(), &r.admin, true).await), 403);
     // On, with Sunshine running: its library and PC exist, and the switch turns it off without asking.
     r.app.set_local(&ADMIN, &r.admin, true).await.unwrap();
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::LOCAL, &none).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::LOCAL, &none).await;
     assert_eq!(by_id(&rows, "enabled")["control"]["value"], true);
     assert_eq!(by_id(&rows, "enabled")["action"]["op"], sources::CMD_LOCAL_OFF);
     assert!(by_id(&rows, "enabled")["action"].get("confirm").is_none());
@@ -939,12 +939,12 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     // Sunshine stopped: it says so, and what to do.
     let mut pc = pc;
     pc.close().await;
-    let rows = r.app.rows(&ADMIN, &r.admin, sources::LOCAL, &none).await;
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::LOCAL, &none).await;
     assert_eq!(by_id(&rows, "running")["subtitle"], "Not running. Start Sunshine on this server.");
     // Off again: its PC and library go.
     r.app.set_local(&ADMIN, &r.admin, false).await.unwrap();
     assert!(r.app.store.local_rig().is_none() && r.world.lock().unwrap().libraries.is_empty());
-    assert_eq!(by_id(&r.app.rows(&ADMIN, &r.admin, sources::LOCAL, &none).await, "enabled")["control"]["value"], false);
+    assert_eq!(by_id(&r.app.rows(&ADMIN, &granted(), &r.admin, sources::LOCAL, &none).await, "enabled")["control"]["value"], false);
 }
 
 // ------------------------------------------------------------------ the settings pages (RIG-038, 039)
@@ -962,13 +962,13 @@ async fn the_forms_hold_the_controls_their_commands_take() {
     let names = |rows: &[Row]| -> Vec<String> { rows.iter().map(|x| x["control"]["name"].as_str().unwrap().to_owned()).collect() };
     let one = |rows: &[Row], name: &str| -> Value { by_id(rows, name)["control"].clone() };
     // Add by address: the address, a name, and the say-so for the internet.
-    let add = r.app.rows(&ADMIN, &r.admin, sources::ADD_FORM, &SourceRequest::default()).await;
+    let add = r.app.rows(&ADMIN, &granted(), &r.admin, sources::ADD_FORM, &SourceRequest::default()).await;
     assert_eq!(names(&add), takes(sources::CMD_NEW));
     assert_eq!(one(&add, "confirmPublic")["type"], "switch");
-    assert!(r.app.rows(&person(), &r.admin, sources::ADD_FORM, &SourceRequest::default()).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::ADD_FORM, &SourceRequest::default()).await.is_empty());
     // Change a PC: filled with what it is now, and an away-from-home address.
     let req = asked(&[("rig", json!(v.id))]);
-    let edit = r.app.rows(&ADMIN, &r.admin, sources::EDIT_FORM, &req).await;
+    let edit = r.app.rows(&ADMIN, &granted(), &r.admin, sources::EDIT_FORM, &req).await;
     let mut have = names(&edit);
     have.sort();
     let mut want = takes(sources::CMD_UPDATE);
@@ -977,14 +977,14 @@ async fn the_forms_hold_the_controls_their_commands_take() {
     assert_eq!(one(&edit, "name")["value"], "Den PC");
     assert_eq!(one(&edit, "address")["value"], "127.0.0.1");
     assert_eq!(one(&edit, "remoteAddress")["value"], "");
-    assert!(r.app.rows(&person(), &r.admin, sources::EDIT_FORM, &req).await.is_empty());
-    assert!(r.app.rows(&ADMIN, &r.admin, sources::EDIT_FORM, &asked(&[("rig", json!(999))])).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::EDIT_FORM, &req).await.is_empty());
+    assert!(r.app.rows(&ADMIN, &granted(), &r.admin, sources::EDIT_FORM, &asked(&[("rig", json!(999))])).await.is_empty());
     // Pair a Moonlight app: the PIN, a name, and Sunshine's own login, whose password is a secret.
-    let dev = r.app.rows(&ADMIN, &r.admin, sources::DEVICE_FORM, &req).await;
+    let dev = r.app.rows(&ADMIN, &granted(), &r.admin, sources::DEVICE_FORM, &req).await;
     assert_eq!(names(&dev), takes(sources::CMD_DEVICE));
     assert_eq!(one(&dev, "password")["secret"], true);
     assert_eq!(one(&dev, "password")["value"], "");
-    assert!(r.app.rows(&person(), &r.admin, sources::DEVICE_FORM, &req).await.is_empty());
+    assert!(r.app.rows(&person(), &granted(), &r.admin, sources::DEVICE_FORM, &req).await.is_empty());
     // Every control a form shows is sent: the form saves exactly what the route reads.
     let api = read_json("api.json");
     for (op, schema) in [(sources::CMD_NEW, "AddRig"), (sources::CMD_UPDATE, "UpdateRig"), (sources::CMD_DEVICE, "DevicePin")] {
@@ -1077,7 +1077,7 @@ fn every_page_asks_sources_that_exist_and_has_something_to_select() {
 }
 
 #[tokio::test]
-async fn the_media_plan_is_the_udp_grant_or_tcp_only() {
+async fn the_media_plan_is_the_udp_grant_or_none() {
     use witty::host::{
         Grant, Grants, PortRange,
         PortRangeProtocol::{Tcp, Udp},
@@ -1094,7 +1094,7 @@ async fn the_media_plan_is_the_udp_grant_or_tcp_only() {
     let rig = setup().await;
     let plan = |g: &Grants| rig.app.media_plan(&Settings { media_port: g.port(lan, Udp), ..Settings::default() });
     let udp = plan(&grant(lan, true, Udp, 40000));
-    assert_eq!((udp.port, udp.udp()), (Some(40000), true), "granted UDP is that port");
+    assert_eq!(udp.port, Some(40000), "granted UDP is that port");
     for (what, g) in [
         ("no grant", Grants::default()),
         ("refused", grant(lan, false, Udp, 40000)),
@@ -1102,6 +1102,44 @@ async fn the_media_plan_is_the_udp_grant_or_tcp_only() {
         ("TCP only", grant(lan, true, Tcp, 5000)),
     ] {
         let p = plan(&g);
-        assert_eq!((p.port, p.udp()), (None, false), "{what}: TCP only, no UDP socket");
+        assert_eq!(p.port, None, "{what}: no UDP, so no playing in the page");
     }
+}
+
+/// The settings with UDP granted (any free port, which only a test asks for).
+fn granted() -> Settings {
+    Settings { media_port: Some(0), ..Settings::default() }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
+    let r = setup().await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    let item = game_of(&r, v.id, "Space Game");
+    let none = Settings::default();
+    assert_eq!(none.media_port, None);
+    let web = Device { client: "browser".into(), os: "windows".into(), away: false };
+    // The plan: with a grant the page plays, with none that way is left out and the others stay.
+    let with = r.app.play_plan(&person(), &granted(), &r.admin, &item, web.clone()).await.unwrap();
+    assert_eq!(with.methods[0].kind, "client");
+    let without = r.app.play_plan(&person(), &none, &r.admin, &item, web).await.unwrap();
+    assert!(without.methods.iter().all(|m| m.kind != "client"), "{:?}", without.methods);
+    assert!(without.methods.iter().any(|m| m.kind == "steps"), "the other ways stay");
+    // The game's rows: no way into the player, but it can still be started on the PC.
+    let play = SourceRequest { params: [("item".to_owned(), json!(item)), ("mode".to_owned(), json!("page"))].into(), ..Default::default() };
+    let rows = r.app.rows(&person(), &none, sources::PLAY, &play).await;
+    assert!(rows.iter().all(|x| x["id"] != "play"), "no Play here: {rows:?}");
+    assert!(rows.iter().any(|x| x["id"] == "start"), "{rows:?}");
+    let head = r.app.rows(&person(), &none, sources::GAME, &play).await;
+    assert!(head[0].get("route").is_none(), "{head:?}");
+    // Starting one in the page anyway is refused with a problem that says what to do.
+    let e = r.app.stream(&person(), &none, &r.admin, &item, PlayRequest::default()).await.map(drop).expect_err("refused");
+    assert_eq!(e.status, 409);
+    let body = e.body();
+    assert_eq!(body["code"], "udp-not-granted");
+    assert_eq!(body["title"], "Playing in the page isn't allowed on this server");
+    assert_eq!(body["detail"], "It needs UDP port 46800 (46801 for game rigs).");
+    assert_eq!(body["fix"], "The server's owner can allow it in the module's permissions.");
+    assert!(r.app.stream(&person(), &granted(), &r.admin, &item, PlayRequest::default()).await.is_ok(), "a grant lets it start");
 }

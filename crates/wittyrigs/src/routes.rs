@@ -66,7 +66,7 @@ pub async fn settings_of(cx: &Cx) -> Settings {
         Ok(g) => {
             set.media_port = g.port("network.listen.lan", PortRangeProtocol::Udp);
             if set.media_port.is_none() {
-                UDP_NOTE.call_once(|| eprintln!("wittyrigs: streams: UDP isn't granted, so streams use TCP only."));
+                UDP_NOTE.call_once(|| eprintln!("wittyrigs: streams: UDP isn't granted, so games can't play in the page."));
             }
         }
         Err(e) => eprintln!("wittyrigs: grants: {e}"),
@@ -240,7 +240,7 @@ async fn quit(cx: Cx, Path(id): Path<String>) -> Result<Response, Fail> {
 async fn play(cx: Cx, Path(item): Path<String>, body: Bytes) -> Result<Response, Fail> {
     let (a, who, h) = gate(&cx).await?;
     let dev: Device = parse(&body, SMALL)?;
-    Ok(reply(200, &a.play_plan(&who, &h, &item, dev).await?))
+    Ok(reply(200, &a.play_plan(&who, &settings_of(&cx).await, &h, &item, dev).await?))
 }
 
 async fn start(cx: Cx, Path(item): Path<String>) -> Result<Response, Fail> {
@@ -331,7 +331,7 @@ pub async fn source(cx: Cx, name: &'static str, req: SourceRequest) -> Result<So
     if a.first_use() {
         a.reconcile(&h.module).await;
     }
-    let rows = a.rows(&who, &h, name, &req).await;
+    let rows = a.rows(&who, &settings_of(&cx).await, &h, name, &req).await;
     Ok(sources::page(&req, rows))
 }
 
