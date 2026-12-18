@@ -5,6 +5,8 @@ What changed in WittyRigs, newest first. What changed before it had a repository
 
 ## 0.10.0-alpha.1
 
+Game PCs are managed in screens every app draws, not in a web page: adding a PC by its address, changing its name and addresses (with the address Moonlight uses away from home), and pairing a Moonlight app with its PIN are forms. A PC's page has a grid of its games' covers and a card of how it is, and a game's page opens with its cover and its PC's card.
+
 The stream's UDP port is granted by the host, not a setting: the manifest asks `network.listen.lan` for one UDP port (46801) and the server gives it, moved if an administrator chose. The `udpPort` setting is gone.
 
 Ported to module API 7, in Rust, for servers 0.10.0-alpha and newer. Each game PC is a library of its own on the server, and its games are that library's items, with their pictures; they follow the PC when its list is read again and go away with it. Pairing, waking and playing in a page use the same stream code as WittyCouch, built in, so there is no separate program to install. Data is kept in the module's own folder, with no database. The PC card, games grid and hero look of the 0.9 pages are gone: the server draws a library's pages now. What was kept by the 0.9 version is not carried over.

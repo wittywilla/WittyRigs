@@ -1057,6 +1057,10 @@ fn every_page_asks_sources_that_exist_and_has_something_to_select() {
         });
         assert!(selectable, "{id}");
         assert!(nodes.iter().any(|n| n["when"]["admin"].is_null()), "{id}: nothing for those who aren't administrators");
+        // Pages of covers and rows carry the key legend, which draws a controller's, keyboard's or remote's own buttons.
+        if [sources::PAGE_RIG, sources::PAGE_GAME, "wittyrigs"].contains(&id) {
+            assert!(nodes.iter().any(|n| n["component"] == "Dock" && n["props"]["legend"] == true), "{id}: no key legend");
+        }
     }
     // The grids of games are focusable cards, drawn as games.
     let rig = screens["pages"].as_array().unwrap().iter().find(|p| p["id"] == sources::PAGE_RIG).unwrap();

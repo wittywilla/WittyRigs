@@ -1,6 +1,6 @@
 # Porting WittyRigs to Rust (0.10.0-alpha, module API 7)
 
-Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The module is one Rust crate (`crates/wittyrigs`) over the SDK, the shared `wittycouch-gamestream` crate and WittyCouch's relay (`wittycouch::relay`, `wittycouch::play`). Views are built by esbuild into `web/dist/{play,manage}`.
+Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The module is one Rust crate (`crates/wittyrigs`) over the SDK, the shared `wittycouch-gamestream` crate and WittyCouch's relay (`wittycouch::relay`, `wittycouch::play`). The one view (`play`, the in-page player) is built by esbuild into `web/dist/play`; everything else is SDUI 9 screens.
 
 ## Decisions
 
@@ -17,7 +17,8 @@ Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The m
 - No `server.started` event: reconcile at first use and on `library.removed`.
 - The request context says nothing about being away from home or which address reached the server, so `away` is a body flag on `POST /games/{id}/play`.
 - `match.libraryKind` accepts only built-in kinds, so a held `rig` library cannot take over its own library page.
-- Sources have no per-device information, so the game page takes `mode` and `os` as source parameters.
+- Sources have no per-device information, so the game page takes `mode` and `os` as source parameters, and the PC page has one games grid for pages that play and one for the rest, each shown by `when.platform`.
+- SDUI 9 at this SDK rev has no `live` section (a card drawn again by itself), no `showIf` (the internet switch is always shown) and no way for a form to send an empty control as "clear": the commands say what an empty one means.
 
 ## WittyCouch change
 
@@ -48,26 +49,26 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-017 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away (quit); wake refusal paths not tested |  |
 | RIG-018 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away | a per-request away flag stands in for the request context's missing away information |
 | RIG-019 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away |  |
-| RIG-020 | partial | none (needs the relay's own fake launcher; the relay is tested in WittyCouch) | streams are linked from wittycouch::relay; not exercised end to end here |
-| RIG-021 | partial | none (needs the relay's own fake launcher; the relay is tested in WittyCouch) | streams are linked from wittycouch::relay; not exercised end to end here |
-| RIG-022 | partial | none (needs the relay's own fake launcher; the relay is tested in WittyCouch) | streams are linked from wittycouch::relay; not exercised end to end here |
-| RIG-023 | partial | none (needs the relay's own fake launcher; the relay is tested in WittyCouch) | streams are linked from wittycouch::relay; not exercised end to end here |
-| RIG-024 | partial | none | user.deleted handler ends streams; untested |
+| RIG-020 | done | a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end, streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server, only_a_pc_on_the_internet_is_remote | The relay's launcher is a public seam (`wittycouch::relay::Launcher`, `HostStream`), so the tests give it a small fake of their own over the fake PC. A browser's successful answer is proven by WittyCouch's relay tests. |
+| RIG-021 | done | a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end, streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server, only_a_pc_on_the_internet_is_remote | size and rate come from the fake stream's events |
+| RIG-022 | done | a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end, streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server, only_a_pc_on_the_internet_is_remote | 404 for another account, 502 for a bad offer, 400 past 256 KB; a real offer and answer: WittyCouch's `a_viewer_gets_media_and_sends_input` |
+| RIG-023 | done | a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end, streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server, only_a_pc_on_the_internet_is_remote | ending leaves the game running; `quit` ends it on the PC |
+| RIG-024 | done | an_account_that_is_deleted_loses_its_streams_and_only_its_own | the host's `user.deleted` event names `user` |
 | RIG-025 | done | sunshine_is_found_where_its_installers_put_it; the local state is not tested against a fake |  |
 | RIG-026 | done | sunshine_is_found_where_its_installers_put_it; the local state is not tested against a fake |  |
 | RIG-027 | done | sunshine_is_found_where_its_installers_put_it; the local state is not tested against a fake |  |
-| RIG-028 | partial | none | sdui rows built in sources.rs; not asserted |
-| RIG-032 | partial | none | sdui rows built in sources.rs; not asserted |
-| RIG-029 | partial | screens_run_commands_the_routes_have, scripts/test-web.mjs | source names and commands pinned; row contents not asserted |
-| RIG-030 | partial | screens_run_commands_the_routes_have, scripts/test-web.mjs | source names and commands pinned; row contents not asserted |
-| RIG-031 | partial | screens_run_commands_the_routes_have, scripts/test-web.mjs | source names and commands pinned; row contents not asserted |
+| RIG-028 | done | this_servers_own_sunshine_is_off_until_an_administrator_says_so | the licence is asked about before it is turned on (`confirm`) |
+| RIG-032 | done | this_servers_own_sunshine_is_off_until_an_administrator_says_so |  |
+| RIG-029 | done | the_list_of_pcs_says_how_each_is_and_who_may_see_it |  |
+| RIG-030 | done | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, the_apps_and_the_games_grid_are_each_what_they_should_be |  |
+| RIG-031 | done | pcs_found_on_the_network_are_offered_to_administrators_alone |  |
 | RIG-033 | done | scripts/test-web.mjs (pages, sources, views exist), witty check --strict |  |
 | RIG-034 | done | scripts/test-web.mjs (pages, sources, views exist), witty check --strict |  |
 | RIG-035 | done | scripts/test-web.mjs (pages, sources, views exist), witty check --strict |  |
 | RIG-036 | partial | witty check --strict | pages cannot match a module-declared library kind (SDK gap), so item actions (Play, Ways to play) and a library action (Game PC) stand in; layout may differ |
 | RIG-037 | partial | witty check --strict | pages cannot match a module-declared library kind (SDK gap), so item actions (Play, Ways to play) and a library action (Game PC) stand in; layout may differ |
-| RIG-038 | partial | scripts/test-web.mjs | the manage view and the local page replace the settings pages; no ask-first GPL dialog, the licence is shown in the page |
-| RIG-039 | partial | scripts/test-web.mjs | the manage view and the local page replace the settings pages; no ask-first GPL dialog, the licence is shown in the page |
+| RIG-038 | done | the_forms_hold_the_controls_their_commands_take, every_page_asks_sources_that_exist_and_has_something_to_select, witty check --strict | adding by address, changing a PC (name, address, address away from home, hardware address), pairing a Moonlight app with its PIN, pairing, reading again, removing and the apps' switches are screens (`wittyrigs-add`, `-edit`, `-device`, `-rig`). The web page for managing is gone. A form sends every control, so an empty address or hardware address means 'as it is' and an empty away address clears it |
+| RIG-039 | done | this_servers_own_sunshine_is_off_until_an_administrator_says_so, witty check --strict | turning it on asks first with the GPL-3.0 note; the licence row opens the project; the page shows running state and the PC |
 | RIG-040 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
 | RIG-041 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
 | RIG-042 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
@@ -80,22 +81,22 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-049 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
 | RIG-050 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
 | RIG-051 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away, a_command_to_paste_is_quoted_for_its_shell_and_odd_names_get_none | OS-specific copy command and Android intent are in the play reply only; the game page shows rows |
-| RIG-052 | not ported | - | the host draws library and game pages for held libraries; the PC card, hero look and grid are not rebuilt (looks may change) |
-| RIG-053 | not ported | - | the host draws library and game pages for held libraries; the PC card, hero look and grid are not rebuilt (looks may change) |
-| RIG-054 | not ported | - | the host draws library and game pages for held libraries; the PC card, hero look and grid are not rebuilt (looks may change) |
-| RIG-055 | not ported | - | the host draws library and game pages for held libraries; the PC card, hero look and grid are not rebuilt (looks may change) |
-| RIG-056 | not ported | - | the host draws library and game pages for held libraries; the PC card, hero look and grid are not rebuilt (looks may change) |
+| RIG-052 | partial | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the PC's card (state, running game, wake, end, pair) is on its page and on a game's page, found from the game. It is drawn again on 'Check again', not every 15 s or 4 s after a wake: SDUI 9 at this SDK rev has no `live` section |
+| RIG-053 | done | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, the_list_of_pcs_says_how_each_is_and_who_may_see_it | one row per PC with state and running game; wake, end and pair rows for those who may |
+| RIG-054 | done | the_apps_and_the_games_grid_are_each_what_they_should_be, every_page_asks_sources_that_exist_and_has_something_to_select | a Grid of game cards by title, each 'Plays on <PC>' with its cover; the count is the title's `{count}`; an empty one says its games appear once it is paired |
+| RIG-055 | done | every_page_asks_sources_that_exist_and_has_something_to_select | the cards are focusable selectables, so a remote and a controller move and open them; the Dock's key legend draws the buttons of whatever is in hand. The prompts are the apps' own |
+| RIG-056 | partial | a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the game page opens with a Banner of its cover, name and PC. The tint from the cover and the cover's size for the screen are the renderer's: a module only gives the picture |
 | RIG-057 | done | witty check --strict, scripts/test-web.mjs |  |
 | RIG-058 | done | witty check --strict, scripts/test-web.mjs |  |
 | RIG-059 | done | store tests via the integration tests; identity in app.rs | JSON file, atomic writes, no SQLite |
 | RIG-060 | done | store tests via the integration tests; identity in app.rs | JSON file, atomic writes, no SQLite |
-| RIG-061 | partial | a_library_deleted_on_the_server_takes_its_rig_and_art_is_kept_when_the_pc_cant_say | there is no server.started event in API 7: reconcile runs at first use |
-| RIG-062 | partial | none | uninstall deletes libraries and the folder; untested |
+| RIG-061 | done | the_hosts_events_are_acted_on, a_library_deleted_on_the_server_takes_its_rig_and_art_is_kept_when_the_pc_cant_say | there is no `server.started` event in API 7: the check runs at first use (tested), and an empty answer takes nothing away |
+| RIG-062 | done | uninstalling_takes_the_data_and_the_libraries_only_when_asked | `routes::uninstall` only chooses between `stop_all` and `remove_everything` by the host's `remove_data` |
 | RIG-063 | done | rig_moved in rigs.rs | untested |
 | RIG-064 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away |  |
 | RIG-065 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away |  |
 | RIG-066 | done | shared gamestream crate tests |  |
-| RIG-067 | partial | - | remoteAddress stored and used; away detection is a request flag (SDK gap) |
+| RIG-067 | done | away_from_home_a_person_is_given_only_the_address_set_for_that | set on the PC's edit page; the 'away' flag still comes from the page (see RIG-018) |
 | RIG-068 | done | shared relay (wittycouch), streams.rs | packet 1024 remote, 1392 local |
 | RIG-069 | done | shared relay (wittycouch), streams.rs | packet 1024 remote, 1392 local |
 | RIG-070 | done | App::busy, stop_all |  |
