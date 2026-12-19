@@ -255,6 +255,16 @@ async fn stream(cx: Cx, Path(item): Path<String>, body: Bytes) -> Result<Respons
     Ok(reply(200, &a.stream(&who, &set, &h, &item, q).await?))
 }
 
+async fn start_progress(cx: Cx) -> Result<Response, Fail> {
+    let who = cx.person().map(Who::of).ok_or_else(|| Fail::new(401, "Sign in first."))?;
+    Ok(reply(200, &app()?.start_progress(&who)))
+}
+
+async fn start_cancel(cx: Cx) -> Result<Response, Fail> {
+    let who = cx.person().map(Who::of).ok_or_else(|| Fail::new(401, "Sign in first."))?;
+    Ok(reply(200, &app()?.start_cancel(&who).await))
+}
+
 async fn session(cx: Cx, Path(sid): Path<String>) -> Result<Response, Fail> {
     let who = cx.person().map(Who::of).ok_or_else(|| Fail::new(401, "Sign in first."))?;
     Ok(reply(200, &app()?.session(&who, &sid)?))
@@ -318,6 +328,7 @@ pub fn router() -> Router {
         .route("/games/{id}/play", post(play))
         .route("/games/{id}/start", post(start))
         .route("/games/{id}/stream", post(stream))
+        .route("/start", get(start_progress).delete(start_cancel))
         .route("/sessions/{sid}", get(session).delete(end))
         .route("/sessions/{sid}/webrtc", post(webrtc))
         .route("/local", get(local).put(local_set))

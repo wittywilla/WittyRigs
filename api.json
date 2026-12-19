@@ -830,8 +830,8 @@
     "/games/{id}/stream": {
       "post": {
         "operationId": "rigsStream",
-        "summary": "Plays a game in the page.",
-        "description": "Starts it on the PC and begins streaming; one stream per person.",
+        "summary": "Plays a game in the page, waking the PC first if it is asleep.",
+        "description": "Starts it on the PC and begins streaming; one stream per person. A PC that doesn't answer is sent a wake-up signal and waited for (up to two minutes); GET /start says how far it is, DELETE /start gives up.",
         "x-witty-auth": "user",
         "parameters": [
           {
@@ -1141,6 +1141,88 @@
           }
         }
       }
+    },
+    "/start": {
+      "get": {
+        "operationId": "rigsStarting",
+        "summary": "What this person's game is waiting for.",
+        "description": "While a game is on its way: waking the PC, then starting. Nothing when there is none.",
+        "x-witty-auth": "user",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Starting"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "rigsStartCancel",
+        "summary": "Gives up the game that is on its way.",
+        "description": "Stops waiting for a PC that was sent a wake-up signal.",
+        "x-witty-auth": "user",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1198,6 +1280,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "cancelled": {
+            "type": "boolean"
           }
         }
       },
@@ -1594,6 +1679,23 @@
         "properties": {
           "sdp": {
             "type": "string"
+          }
+        }
+      },
+      "Starting": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "waking",
+              "starting",
+              null
+            ],
+            "description": "Null when no game is on its way."
           }
         }
       }

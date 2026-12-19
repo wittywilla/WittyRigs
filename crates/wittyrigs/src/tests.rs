@@ -579,6 +579,93 @@ async fn a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end() {
     until("nothing to be busy with", || !r.app.busy()).await;
 }
 
+/// Streaming, with a PC that was woken for a game asked every 40 ms for up to `limit`.
+fn waking(limit: Duration) -> Tuning {
+    Tuning { wake_wait: wittycouch::starts::Wait { every: Duration::from_millis(40), limit }, ..streaming() }
+}
+
+/// Waits (a little at a time) until what a person's start is waiting for is `phase`.
+async fn start_is(r: &Rig, who: &Who, phase: &str) {
+    for _ in 0..400 {
+        if r.app.start_progress(who)["phase"] == phase {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("never {phase}: {}", r.app.start_progress(who));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn playing_on_a_sleeping_pc_wakes_it_waits_and_starts() {
+    let r = setup_with(waking(Duration::from_secs(20))).await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    r.app.store.edit(v.id, |x| x.mac = "aa:bb:cc:dd:ee:02".into()).unwrap();
+    let space = game_of(&r, v.id, "Space Game");
+    assert_eq!(r.app.start_progress(&person())["phase"], Value::Null, "nothing is on its way");
+    pc.settings().asleep = true;
+    let (app, admin, item) = (r.app.clone(), r.admin.clone(), space.clone());
+    let playing = tokio::spawn(async move { app.stream(&person(), &granted(), &admin, &item, PlayRequest::default()).await });
+    start_is(&r, &person(), "waking").await;
+    assert_eq!(r.app.start_progress(&ADMIN)["phase"], Value::Null, "it is this person's alone");
+    assert!(!playing.is_finished(), "it gave up on a sleeping PC");
+    assert_eq!(pc.running(), 0, "nothing was started on a PC that was asleep");
+    pc.settings().asleep = false;
+    let st = playing.await.unwrap().expect("it started once the PC answered");
+    assert_eq!((st.title.as_str(), pc.running()), ("Space Game", 1));
+    assert_eq!(r.app.start_progress(&person())["phase"], Value::Null, "nothing is on its way any more");
+    assert!(r.app.session(&person(), &st.id).is_ok());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_pc_that_does_not_wake_in_time_is_given_up_on_with_a_message() {
+    let r = setup_with(waking(Duration::from_millis(300))).await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    r.app.store.edit(v.id, |x| x.mac = "aa:bb:cc:dd:ee:02".into()).unwrap();
+    let (set, space) = (granted(), game_of(&r, v.id, "Space Game"));
+    pc.settings().asleep = true;
+    let e = r.app.stream(&person(), &set, &r.admin, &space, PlayRequest::default()).await.expect_err("the PC never woke");
+    assert_eq!((e.status, e.flag), (502, Some("wakeTimedOut")));
+    assert!(e.message.contains("didn't wake up in time"), "{}", e.message);
+    assert_eq!(r.app.start_progress(&person())["phase"], Value::Null);
+    assert!(!r.app.busy(), "a start that gave up is still counted");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_start_that_is_waiting_for_a_pc_can_be_given_up() {
+    let r = setup_with(waking(Duration::from_secs(60))).await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    r.app.store.edit(v.id, |x| x.mac = "aa:bb:cc:dd:ee:02".into()).unwrap();
+    let space = game_of(&r, v.id, "Space Game");
+    pc.settings().asleep = true;
+    let (app, admin, item) = (r.app.clone(), r.admin.clone(), space.clone());
+    let playing = tokio::spawn(async move { app.stream(&person(), &granted(), &admin, &item, PlayRequest::default()).await });
+    start_is(&r, &person(), "waking").await;
+    assert_eq!(r.app.start_cancel(&ADMIN).await["cancelled"], false, "someone else's");
+    assert_eq!(r.app.start_cancel(&person()).await["cancelled"], true);
+    let e = playing.await.unwrap().expect_err("it was given up");
+    assert_eq!((e.status, e.flag), (409, Some("cancelled")));
+    assert_eq!(r.app.start_cancel(&person()).await["cancelled"], false, "nothing is left to give up");
+    // And at once, a start can follow.
+    pc.settings().asleep = false;
+    assert!(r.app.stream(&person(), &granted(), &r.admin, &space, PlayRequest::default()).await.is_ok());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_pc_that_cannot_be_woken_says_so_at_once() {
+    let r = setup_with(waking(Duration::from_secs(60))).await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    r.app.store.edit(v.id, |x| x.mac.clear()).unwrap();
+    let space = game_of(&r, v.id, "Space Game");
+    pc.settings().asleep = true;
+    let e = r.app.stream(&person(), &granted(), &r.admin, &space, PlayRequest::default()).await.expect_err("asleep");
+    assert_eq!((e.status, e.flag), (502, None));
+    assert!(e.message.contains("asleep"), "{}", e.message);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server() {
     let r = setup_with(streaming()).await;

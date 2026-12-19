@@ -20,6 +20,7 @@ use std::{net::IpAddr, sync::Arc, time::Duration};
 use wittycouch::{
     play::{Clean, PlayRequest, clean_session_url, resolve_allowed},
     relay::{MediaPlan, Options, Session},
+    starts::{Start, Waited},
 };
 use wittycouch_gamestream::{Error, Reach, StreamOptions, classify};
 use wittycouch_host::{Remote, StreamConfig};
@@ -82,6 +83,18 @@ fn clone_err(e: &Error) -> Error {
         Error::NoAnswer => Error::NoAnswer,
         Error::Blocked(s) => Error::Blocked(s.clone()),
         _ => Error::BadAnswer,
+    }
+}
+
+/// Why a PC that was woken for a game didn't get as far as starting it.
+pub fn waited_error(admin: bool, w: Waited) -> Fail {
+    match w {
+        Waited::Cancelled => Fail::new(409, "Starting was cancelled.").with_flag("cancelled"),
+        Waited::TimedOut => {
+            Fail::new(502, "The PC didn't wake up in time. Check that Wake-on-LAN is on for it in its settings, then try again.")
+                .with_flag("wakeTimedOut")
+        }
+        Waited::Failed(e) => start_error(admin, &e),
     }
 }
 
@@ -268,8 +281,11 @@ impl App {
             }
             st.starting.insert(who.id);
         }
-        let r = self.start_stream_inner(who, set, rig, app, title, q).await;
+        // Held until the person is no longer counted as starting, so a cancel can be followed by a start.
+        let start = self.starts.begin(who.id);
+        let r = self.start_stream_inner(who, set, rig, app, title, q, &start).await;
         self.st().starting.remove(&who.id);
+        drop(start);
         r
     }
 
@@ -281,10 +297,13 @@ impl App {
         app: i64,
         title: &str,
         q: Clean,
+        start: &Start,
     ) -> Res<Arc<Streaming>> {
         let admin = who.admin;
         let client = self.client(rig, true).await?;
-        let info = client.status().await.map_err(|e| start_error(admin, &e))?;
+        // A PC that is asleep is woken, and waited for, rather than turned away.
+        let wake = || self.send_wake(who, rig).is_ok();
+        let info = start.awake(&client, self.tuning.wake_wait, wake).await.map_err(|w| waited_error(admin, w))?;
         let ip = resolve_allowed(client.address(), Self::policy(rig)).await.map_err(|e| start_error(admin, &e))?;
         let o = StreamOptions {
             app_id: app,
@@ -342,6 +361,16 @@ impl App {
         }
         eprintln!("wittyrigs: a stream started (account {}, encrypted)", who.id);
         Ok(st)
+    }
+
+    /// What this person's game is waiting for, if one is on its way.
+    pub fn start_progress(&self, who: &Who) -> Value {
+        json!({ "phase": self.starts.phase(who.id) })
+    }
+
+    /// Gives up the game that is on its way.
+    pub async fn start_cancel(&self, who: &Who) -> Value {
+        json!({ "ok": true, "cancelled": self.starts.cancel(who.id).await })
     }
 
     /// A stream of this person's. Someone else's has "ended".

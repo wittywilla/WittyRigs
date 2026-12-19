@@ -568,6 +568,11 @@ impl App {
     /// is on the PC's network.
     pub async fn wake(&self, who: &Who, h: &Hosts, id: &str) -> Res<Value> {
         let rig = self.rig_for(who, h, id).await?;
+        self.send_wake(who, &rig)
+    }
+
+    /// Sends a PC the wake-up signal, at most once in ten seconds.
+    pub(crate) fn send_wake(&self, who: &Who, rig: &Rig) -> Res<Value> {
         if rig.mac.is_empty() {
             return Err(Fail::new(
                 409,

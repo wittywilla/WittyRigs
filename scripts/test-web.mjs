@@ -64,11 +64,14 @@ test('every route the pages call is one api.json documents', () => {
   for (const f of sources) for (const m of read(`src/${f}`).matchAll(/\.call(?:<[^()]*>)?\(\s*(?:'(\w+)'|OPS\.(\w+))/g)) used.add(m[1] ?? m[2])
   const ops = new Map([...read('src/host.ts').matchAll(/(\w+): '(rigs\w+)'/g)].map((m) => [m[1], m[2]]))
   const names = [...used].map((n) => ops.get(n) ?? n).sort()
-  assert.deepEqual(names, ['rigsEnd', 'rigsStream', 'rigsWebrtc'])
+  // The player's own are named in the host it is given, and called by the shared player's code.
+  for (const m of read('src/host.ts').matchAll(/\b(?:start|starting|cancelStart|webrtc|end): OPS\.(\w+)/g)) names.push(ops.get(m[1]))
+  names.sort()
+  assert.deepEqual([...new Set(names)], ['rigsEnd', 'rigsStartCancel', 'rigsStarting', 'rigsStream', 'rigsWebrtc'])
   for (const n of names) assert.ok(operations.get(n), n)
   for (const n of ['rigsAdd', 'rigsFind', 'rigsDevicePin', 'rigsPair', 'rigsRemove', 'rigsUpdate']) assert.equal(operations.get(n).op['x-witty-auth'], 'admin', n, 'the screens call it')
   assert.ok(operations.get('rigsEnd').op.parameters.some((p) => p.name === 'quit'), 'ending can quit the game')
-  assert.match(read('src/host.ts'), /quit: 1/)
+  assert.match(read('node_modules/@wittywilla/wittycouch/web/player/host.ts'), /quit: 1/)
 })
 
 test('the pages reach nothing but the bridge', () => {
@@ -76,13 +79,18 @@ test('the pages reach nothing but the bridge', () => {
     const text = read(`src/${f}`)
     assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|localStorage|indexedDB|document\.cookie|createObjectURL|\.download\b|window\.open/.test(text), `src/${f} makes no request of its own`)
   }
-  for (const f of ['player.css']) assert.ok(!/@import|url\(\s*["']?(?:https?:)?\/\//.test(read(`src/${f}`)), f)
-  assert.match(read('src/Player.tsx'), /new RTCPeerConnection\(\)/, 'no STUN or TURN server of its own is named')
 })
 
-test('src/witty.js is the SDK bridge, with params and close', () => {
-  const bridge = read('src/witty.js')
-  assert.ok(/params:\s*hello\.params/.test(bridge) && /ask\('close'/.test(bridge))
+test('the player is the one WittyCouch has, from the commit the crates are built from', () => {
+  // The same commit of WittyCouch twice: the crates (Cargo.toml) and the player (package.json and its lock).
+  const cargo = [...read('Cargo.toml').matchAll(/WittyCouch", rev = "([0-9a-f]{40})"/g)].map((m) => m[1])
+  assert.ok(cargo.length >= 2 && new Set(cargo).size === 1, 'the crates are one commit')
+  const pkg = JSON.parse(read('package.json'))
+  assert.equal(pkg.dependencies['@wittywilla/wittycouch'], `git+https://github.com/wittywilla/WittyCouch.git#${cargo[0]}`)
+  const lock = JSON.parse(read('package-lock.json')).packages['node_modules/@wittywilla/wittycouch']
+  assert.match(lock.resolved, new RegExp(`^git\\+https://github\\.com/wittywilla/WittyCouch\\.git#${cargo[0]}$`), 'the lock holds the same commit')
+  // And no copy of it is kept here.
+  for (const f of ['Player.tsx', 'input.ts', 'prefs.ts', 'witty.js', 'player.css']) assert.ok(!readdirSync(join(root, 'src')).includes(f), `src/${f} is the shared player's`)
 })
 
 test('the commands screens.json declares are the module\'s own wittyrigs: commands, each saying what it does', () => {
@@ -126,8 +134,5 @@ test('the play settings are each person\'s own, and the page keeps them with the
   assert.deepEqual(settings.properties.playHeight.oneOf.map((o) => o.const), [720, 1080, 1440, 2160])
   assert.deepEqual(settings.properties.playFrameRate.oneOf.map((o) => o.const), [30, 60, 90, 120])
   assert.deepEqual([settings.properties.playBitrate.minimum, settings.properties.playBitrate.maximum], [2000, 150000])
-  assert.match(read('src/host.ts'), /settings\.get\(\)/)
-  assert.match(read('src/host.ts'), /settings\.save\(/)
-  assert.match(read('src/Player.tsx'), /host\.keep\(/)
-  assert.ok(!/PREF_KEY|loadPrefs|savePrefs|localStorage/.test(read('src/Player.tsx') + read('src/prefs.ts')), 'no storage of its own')
+  // How the player keeps them is the shared player's, and tested with it (WittyCouch's test-web.mjs).
 })

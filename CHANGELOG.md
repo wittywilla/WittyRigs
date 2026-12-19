@@ -3,6 +3,13 @@
 What changed in WittyRigs, newest first. What changed before it had a repository of its own is in the
 [WittyMediaServer changelog](https://github.com/wittywilla/WittyMediaServer/blob/master/CHANGELOG.md).
 
+## Unreleased
+
+- **Play wakes a sleeping game PC.** Playing a game on a PC that doesn't answer sends the wake-up signal, shows "Waking the PC…" and then "Starting…", waits up to two minutes and starts the game, with Cancel. Before, it said the PC might be asleep.
+- **A dropped connection joins the game again by itself**, with a visible state, and says clearly when it gave up and offers Try again.
+- **Connection stats and automatic quality.** The game menu shows the picture size, frames a second, bitrate, round trip and packets lost; when the connection is poor for a while the bitrate and then the size step down, and back up when it is steady, never above what the person chose.
+- **The player is WittyCouch's.** The page that plays the stream is built from WittyCouch's `web/player` at the commit the crates are pinned at, instead of a copy that had drifted. New routes `GET /start` and `DELETE /start` say what a game on its way is waiting for and give it up.
+
 ## 0.10.0-alpha.1
 
 On WittyModule `sdk/witty-0.10` 3c0665c (SDUI phase 1): the page commands are `wittyrigs:<name>` (`wittyrigs:rig.add`), and every one is a `uiCommand` that answers 200 with an SDUI Answer: `refresh` where it used to say nothing, and an address or PIN that can't be used in `errors` so the form stays open. The server's module routes are at `/api/v2/modules/wittyrigs/…`.

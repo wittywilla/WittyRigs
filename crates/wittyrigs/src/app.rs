@@ -24,7 +24,10 @@ use std::{
     time::{Duration, Instant},
 };
 use witty::{host::LibraryRemoved, module::Event};
-use wittycouch::relay::{Launcher, Session, Transports};
+use wittycouch::{
+    relay::{Launcher, Session, Transports},
+    starts::{Starts, Wait},
+};
 use wittycouch_gamestream::{CancelToken, Client, Error, Found, Identity, Info, Policy, parse_mac};
 
 /// A game's picture from a PC, which has no use for more.
@@ -51,6 +54,8 @@ pub struct Tuning {
     pub loopback_media: bool,
     /// The port this server's own Sunshine answers on; 0 is the usual one.
     pub local_port: u16,
+    /// How often a PC that was woken to play is asked, and how long it is waited for.
+    pub wake_wait: Wait,
 }
 
 impl Default for Tuning {
@@ -61,6 +66,7 @@ impl Default for Tuning {
             start_limit: wittycouch::relay::START_LIMIT,
             loopback_media: false,
             local_port: 0,
+            wake_wait: Wait::default(),
         }
     }
 }
@@ -146,6 +152,8 @@ pub struct App {
     pub tuning: Tuning,
     /// How a stream is started.
     pub launcher: Launcher,
+    /// What each person's start is waiting for.
+    pub starts: Arc<Starts>,
     pub(crate) transports: Arc<Transports>,
     ident: tokio::sync::Mutex<Option<Arc<Identity>>>,
     pub(crate) reconciled: AtomicBool,
@@ -160,6 +168,7 @@ impl App {
             store,
             tuning,
             launcher,
+            starts: Arc::new(Starts::default()),
             transports: Arc::new(Transports::default()),
             ident: tokio::sync::Mutex::new(None),
             reconciled: AtomicBool::new(false),

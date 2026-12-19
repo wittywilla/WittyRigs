@@ -73,13 +73,13 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-041 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
 | RIG-042 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
 | RIG-043 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
-| RIG-044 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
-| RIG-045 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
-| RIG-046 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
-| RIG-047 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
-| RIG-048 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
-| RIG-049 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
-| RIG-050 | partial | tests/input.test.mjs, tests/prefs.test.mjs | player copied from the shared player; never run in a browser here |
+| RIG-044 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
+| RIG-045 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
+| RIG-046 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
+| RIG-047 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
+| RIG-048 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
+| RIG-049 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
+| RIG-050 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
 | RIG-051 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away, a_command_to_paste_is_quoted_for_its_shell_and_odd_names_get_none | OS-specific copy command and Android intent are in the play reply only; the game page shows rows |
 | RIG-052 | partial | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the PC's card (state, running game, wake, end, pair) is on its page and on a game's page, found from the game. It is drawn again on 'Check again', not every 15 s or 4 s after a wake: SDUI 9 at this SDK rev has no `live` section |
 | RIG-053 | done | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, the_list_of_pcs_says_how_each_is_and_who_may_see_it | one row per PC with state and running game; wake, end and pair rows for those who may |
@@ -102,6 +102,17 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-070 | done | App::busy, stop_all |  |
 | RIG-071 | done | witty check --strict; CI workflows from witty workflows --force |  |
 | RIG-072 | done | witty check --strict; CI workflows from witty workflows --force |  |
+
+## Beyond Go
+
+Things 0.10 does that the Go module never did. Tests are Rust (`cargo test`) or web (`npm test`).
+
+| Row | Where | Test | Status |
+|---|---|---|---|
+| RIG-X01 one shared player | `package.json` depends on `@wittywilla/wittycouch` by the commit the crates are pinned at; `src/host.ts` names this module's routes; `src/view-play.tsx` calls `mountPlayer`. The copies of `Player.tsx`, `input.ts`, `host.ts`' helpers, `prefs.ts`, `witty.js` and `player.css` are deleted | `tests/host.test.mjs` (bundled with esbuild, since Node won't run TypeScript from `node_modules`), `scripts/test-web.mjs` (`the player is the one WittyCouch has, from the commit the crates are built from`: the crates, `package.json` and the lock name one commit, and no copy is kept); the player's own tests are WittyCouch's | done. Never run in a browser |
+| RIG-X02 wake and play in one step | `streams.rs` (`start_stream_inner`, `waited_error`, `start_progress`, `start_cancel`), `rigs.rs` (`send_wake`), `routes.rs` (`GET` and `DELETE /start`), WittyCouch's `starts.rs` | `playing_on_a_sleeping_pc_wakes_it_waits_and_starts`, `a_pc_that_does_not_wake_in_time_is_given_up_on_with_a_message`, `a_start_that_is_waiting_for_a_pc_can_be_given_up`, `a_pc_that_cannot_be_woken_says_so_at_once` | done: as WittyCouch's COU-X02, with this module's own wake (which also works away from home, as this server is on the PC's network). Not run against a PC that really sleeps |
+| RIG-X03 reconnect | the shared player's `session.ts` | WittyCouch's `session.test.mjs`; the relay's `a_new_viewer_takes_over` | done (as COU-X03) |
+| RIG-X04 stats overlay, RIG-X05 automatic quality | the shared player's `stats.ts`, `quality.ts` | WittyCouch's `stats.test.mjs`, `quality.test.mjs` | done (as COU-X04 and COU-X05) |
 
 ## Windows
 
