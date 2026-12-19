@@ -1,0 +1,162 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/module/7/manifest.json",
+  "id": "wittyrigs",
+  "name": "WittyRigs",
+  "version": "0.10.0-alpha.1",
+  "publisher": "wittywilla",
+  "license": "AGPL-3.0-or-later",
+  "repo": "wittywilla/WittyRigs",
+  "status": "experimental",
+  "statusNote": "Early alpha: moved from Go to Rust for 0.10.0, so expect rough edges. Each PC is a library of the server.",
+  "api": "7",
+  "server": ">=0.10.0-alpha",
+  "summary": "Gaming PCs running Sunshine, as games libraries of your server.",
+  "description": "docs/description.md",
+  "categories": [
+    "games"
+  ],
+  "permissions": [
+    {
+      "capability": "network",
+      "any": true,
+      "why": "Connects to the gaming PCs an administrator adds, here or over the internet, and only ever speaks a game-stream server's one protocol. The server's owner chooses which networks it may reach."
+    },
+    {
+      "capability": "network.listen.lan",
+      "why": "Receives the stream of video, sound and controls from your browser over UDP.",
+      "ports": [
+        {
+          "protocol": "udp",
+          "from": 46801,
+          "to": 46801,
+          "why": "One port that every stream's video, sound and controls share. Forward it on your router for players away from home."
+        }
+      ]
+    },
+    {
+      "capability": "data",
+      "why": "Keeps the PCs, their pairings and keys in its own folder."
+    },
+    {
+      "capability": "library.read",
+      "why": "Sees which games a person may see, so a PC with nothing for them stays hidden."
+    },
+    {
+      "capability": "library.write",
+      "why": "Keeps one library of games for each PC, with a game's picture, the same as the PC offers."
+    }
+  ],
+  "processes": {
+    "main": {
+      "run": "on-demand",
+      "idleStop": "2m",
+      "limits": {
+        "memory": "64MB",
+        "cpu": 0.5
+      }
+    }
+  },
+  "build": {
+    "main": {
+      "kind": "rust",
+      "main": "wittyrigs"
+    }
+  },
+  "routes": "api.json",
+  "settings": "settings.json",
+  "ui": {
+    "documents": [
+      "screens.json"
+    ]
+  },
+  "data": {
+    "uninstall": "ask"
+  },
+  "views": {
+    "play": {
+      "root": "web/dist/play",
+      "title": "Play",
+      "features": [
+        "fullscreen",
+        "pointer-lock",
+        "gamepad",
+        "autoplay"
+      ],
+      "fallback": false
+    }
+  },
+  "events": {
+    "subscribe": [
+      {
+        "type": "library.removed",
+        "wake": true
+      },
+      {
+        "type": "user.deleted",
+        "wake": true
+      }
+    ]
+  },
+  "declares": {
+    "logTopics": [
+      {
+        "id": "streams",
+        "label": "Streams",
+        "description": "How streams reach the browser: the UDP port and its absence."
+      }
+    ],
+    "libraryKinds": [
+      {
+        "id": "rig",
+        "label": "Game PC",
+        "icon": "devices"
+      }
+    ]
+  },
+  "extends": {
+    "actions": [
+      {
+        "id": "wittyrigs-play",
+        "on": "item",
+        "label": "Play",
+        "icon": "play",
+        "libraryKinds": [
+          "rig"
+        ],
+        "mediaKinds": [
+          "game"
+        ],
+        "run": {
+          "page": "wittyrigs-play"
+        }
+      },
+      {
+        "id": "wittyrigs-ways",
+        "on": "item",
+        "label": "Ways to play",
+        "icon": "game",
+        "libraryKinds": [
+          "rig"
+        ],
+        "mediaKinds": [
+          "game"
+        ],
+        "run": {
+          "page": "wittyrigs-game"
+        }
+      },
+      {
+        "id": "wittyrigs-pc",
+        "on": "library",
+        "label": "Game PC",
+        "icon": "devices",
+        "libraryKinds": [
+          "rig"
+        ],
+        "run": {
+          "page": "wittyrigs-rig"
+        }
+      }
+    ]
+  }
+}
