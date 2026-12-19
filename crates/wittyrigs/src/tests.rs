@@ -1271,9 +1271,9 @@ async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
 
 #[test]
 fn a_command_answers_with_an_answer_never_nothing() {
-    use crate::commands::{errors, refresh, update_of};
-    assert_eq!(serde_json::to_value(refresh()).unwrap(), json!({"refresh": true}));
-    assert_eq!(serde_json::to_value(errors("address", "Not a PC")).unwrap(), json!({"errors": {"address": "Not a PC"}}));
+    use crate::commands::update_of;
+    assert_eq!(serde_json::to_value(witty::Answer::refresh()).unwrap()["refresh"], true);
+    assert_eq!(serde_json::to_value(witty::Answer::errors([("address", "Not a PC")])).unwrap()["errors"], json!({"address": "Not a PC"}));
     let q = witty::module::CommandRequest {
         params: [
             ("name", json!("Den")),

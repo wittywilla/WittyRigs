@@ -365,7 +365,7 @@ impl App {
 
     /// What this person's game is waiting for, if one is on its way.
     pub fn start_progress(&self, who: &Who) -> Value {
-        json!({ "phase": self.starts.phase(who.id) })
+        self.starts.phase(who.id).map_or_else(|| json!({}), |p| json!({ "phase": p }))
     }
 
     /// Gives up the game that is on its way.

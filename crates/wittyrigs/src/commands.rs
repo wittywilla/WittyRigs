@@ -2,7 +2,7 @@
 // Copyright (C) 2026 WittyWilla and contributors
 
 //! The page commands (`wittyrigs:<name>`, module API `uiCommand`): what the buttons of the game PC pages do, as
-//! the person looking. Each answers 200 with an SDUI Answer: `{"refresh": true}` when there is nothing more to
+//! the person looking. Each answers 200 with an SDUI Answer: `Answer::refresh()` when there is nothing more to
 //! say, and `errors` (by control name) when what a form was given can't be kept, which leaves the form open.
 
 use crate::{
@@ -11,10 +11,7 @@ use crate::{
     routes::gate,
 };
 use serde_json::{Value, json};
-use witty::{
-    Cx, Problem,
-    module::{CommandAnswer, CommandRequest},
-};
+use witty::{Answer, Cx, Problem, module::CommandRequest};
 
 /// The names a page's commands have, as the module registers them.
 pub const NAMES: [&str; 15] = [
@@ -35,33 +32,15 @@ pub const NAMES: [&str; 15] = [
     "local.off",
 ];
 
-/// The Answer for an object: what an app is told.
-pub(crate) fn answer(v: Value) -> CommandAnswer {
-    match v {
-        Value::Object(m) => m.into_iter().collect(),
-        _ => CommandAnswer::new(),
-    }
-}
-
-/// Ask for the page again, and say nothing more.
-pub(crate) fn refresh() -> CommandAnswer {
-    answer(json!({"refresh": true}))
-}
-
-/// A form's wrong field: 200, and the form stays open.
-pub(crate) fn errors(field: &str, message: &str) -> CommandAnswer {
-    answer(json!({"errors": {field: message}}))
-}
-
 fn problem(f: Fail) -> Problem {
     f.problem()
 }
 
 /// A refusal of what was typed is the field's error; any other is a failure.
-fn field(r: Result<(), Fail>, name: &str) -> Result<CommandAnswer, Problem> {
+fn field(r: Result<(), Fail>, name: &str) -> Result<Answer, Problem> {
     match r {
-        Ok(()) => Ok(refresh()),
-        Err(f) if matches!(f.status, 400 | 422) => Ok(errors(name, &f.message)),
+        Ok(()) => Ok(Answer::refresh()),
+        Err(f) if matches!(f.status, 400 | 422) => Ok(Answer::errors([(name, f.message)])),
         Err(f) => Err(problem(f)),
     }
 }
@@ -87,7 +66,7 @@ pub(crate) fn update_of(q: &CommandRequest) -> Update {
 }
 
 /// Runs one command, named without the module's prefix.
-pub async fn run(cx: Cx, name: &'static str, q: CommandRequest) -> Result<CommandAnswer, Problem> {
+pub async fn run(cx: Cx, name: &'static str, q: CommandRequest) -> Result<Answer, Problem> {
     let (a, who, h) = gate(&cx).await.map_err(problem)?;
     let item = q.item.clone().unwrap_or_default();
     match name {
@@ -107,26 +86,26 @@ pub async fn run(cx: Cx, name: &'static str, q: CommandRequest) -> Result<Comman
                 .map_err(|_| Problem::mismatch("the PIN's details couldn't be read"))?;
             field(a.device_pin(&who, &h, &item, &b).await.map(|_| ()), "pin")
         }
-        "rig.wake" => a.wake(&who, &h, &item).await.map(|_| refresh()).map_err(problem),
-        "rig.quit" => a.quit(&who, &h, &item).await.map(|_| refresh()).map_err(problem),
-        "rig.pair" => a.start_pair(&who, &h, &item).await.map(|_| refresh()).map_err(problem),
-        "rig.pairCancel" => a.pair_cancel(&who, &h, &item).await.map(|_| refresh()).map_err(problem),
-        "rig.remove" => a.remove(&who, &h, &item).await.map(|_| refresh()).map_err(problem),
+        "rig.wake" => a.wake(&who, &h, &item).await.map(|_| Answer::refresh()).map_err(problem),
+        "rig.quit" => a.quit(&who, &h, &item).await.map(|_| Answer::refresh()).map_err(problem),
+        "rig.pair" => a.start_pair(&who, &h, &item).await.map(|_| Answer::refresh()).map_err(problem),
+        "rig.pairCancel" => a.pair_cancel(&who, &h, &item).await.map(|_| Answer::refresh()).map_err(problem),
+        "rig.remove" => a.remove(&who, &h, &item).await.map(|_| Answer::refresh()).map_err(problem),
         "rig.sync" => {
             crate::rigs::admin(&who).map_err(problem)?;
             let rig = a.rig_for(&who, &h, &item).await.map_err(problem)?;
-            a.sync_rig(&h.module, rig.id).await.map(|_| refresh()).map_err(problem)
+            a.sync_rig(&h.module, rig.id).await.map(|_| Answer::refresh()).map_err(problem)
         }
         "app.show" | "app.hide" => {
             crate::rigs::admin(&who).map_err(problem)?;
             let rig = a.rig_for(&who, &h, &item).await.map_err(problem)?;
             let app = q.params.get("app").and_then(Value::as_i64).unwrap_or(0);
-            a.show_app(&h, rig.id, app, name == "app.show").await.map(|_| refresh()).map_err(problem)
+            a.show_app(&h, rig.id, app, name == "app.show").await.map(|_| Answer::refresh()).map_err(problem)
         }
-        "game.start" => a.start_on_pc(&who, &h, &item).await.map(|_| refresh()).map_err(problem),
+        "game.start" => a.start_on_pc(&who, &h, &item).await.map(|_| Answer::refresh()).map_err(problem),
         "local.on" | "local.off" => {
             crate::rigs::admin(&who).map_err(problem)?;
-            a.set_local(&who, &h, name == "local.on").await.map(|_| refresh()).map_err(problem)
+            a.set_local(&who, &h, name == "local.on").await.map(|_| Answer::refresh()).map_err(problem)
         }
         other => Err(Problem::not_answered(&format!("the command {other}"))),
     }
