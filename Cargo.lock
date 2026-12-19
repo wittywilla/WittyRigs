@@ -2472,7 +2472,7 @@ dependencies = [
 [[package]]
 name = "wittycouch"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=3a26dadfa456a375b30bd38b33c9b720c29d2439#3a26dadfa456a375b30bd38b33c9b720c29d2439"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=9689b848f2c761f0dfa587206fc6c19a2d07be9f#9689b848f2c761f0dfa587206fc6c19a2d07be9f"
 dependencies = [
  "bytes",
  "futures-util",
@@ -2491,7 +2491,7 @@ dependencies = [
 [[package]]
 name = "wittycouch-gamestream"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=3a26dadfa456a375b30bd38b33c9b720c29d2439#3a26dadfa456a375b30bd38b33c9b720c29d2439"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=9689b848f2c761f0dfa587206fc6c19a2d07be9f#9689b848f2c761f0dfa587206fc6c19a2d07be9f"
 dependencies = [
  "aes 0.8.4",
  "httparse",
