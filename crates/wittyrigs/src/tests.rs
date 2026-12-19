@@ -1217,10 +1217,12 @@ fn a_persons_own_play_settings_are_read_and_held_to_their_limits() {
         person: person.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect(),
     };
     assert_eq!(Settings::from_host(&host(&[])).chosen, P::default(), "nothing chosen: the device's own defaults hold");
-    let mine = Settings::from_host(&host(&[("playHeight", json!(1440)), ("playFrameRate", json!(90)), ("playBitrate", json!(50_000))])).chosen;
+    let mine =
+        Settings::from_host(&host(&[("playHeight", json!(1440)), ("playFrameRate", json!(90)), ("playBitrate", json!(50_000))])).chosen;
     assert_eq!(mine, P { width: 0, height: 1440, fps: 90, bitrate: 50_000 });
     let c = P::default().or_chosen(mine).for_device(None).clean();
     assert_eq!((c.width, c.height, c.fps, c.bitrate), (2560, 1440, 90, 50_000));
-    let bad = Settings::from_host(&host(&[("playHeight", json!(5)), ("playFrameRate", json!(1)), ("playBitrate", json!(10_000_000))])).chosen;
+    let bad =
+        Settings::from_host(&host(&[("playHeight", json!(5)), ("playFrameRate", json!(1)), ("playBitrate", json!(10_000_000))])).chosen;
     assert_eq!(bad, P::default(), "values outside the limits are no choice");
 }
