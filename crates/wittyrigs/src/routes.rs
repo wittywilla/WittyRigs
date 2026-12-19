@@ -56,7 +56,7 @@ pub fn busy() -> bool {
 /// The settings an administrator left.
 pub async fn settings_of(cx: &Cx) -> Settings {
     let mut set = match cx.host().get_settings().await {
-        Ok(s) => Settings::from_values(&s.values),
+        Ok(s) => Settings::from_host(&s),
         Err(e) => {
             eprintln!("wittyrigs: settings: {e}");
             Settings::default()
@@ -250,8 +250,8 @@ async fn start(cx: Cx, Path(item): Path<String>) -> Result<Response, Fail> {
 
 async fn stream(cx: Cx, Path(item): Path<String>, body: Bytes) -> Result<Response, Fail> {
     let (a, who, h) = gate(&cx).await?;
-    let q: PlayRequest = parse(&body, MAX_PLAY_BODY)?;
     let set = settings_of(&cx).await;
+    let q: PlayRequest = parse::<PlayRequest>(&body, MAX_PLAY_BODY)?.or_chosen(set.chosen).for_device(cx.device());
     Ok(reply(200, &a.stream(&who, &set, &h, &item, q).await?))
 }
 

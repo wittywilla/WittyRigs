@@ -74,7 +74,7 @@ test('every route the pages call is one api.json documents', () => {
 test('the pages reach nothing but the bridge', () => {
   for (const f of sources.filter((f) => f !== 'witty.js')) {
     const text = read(`src/${f}`)
-    assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|indexedDB|document\.cookie|createObjectURL|\.download\b|window\.open/.test(text), `src/${f} makes no request of its own`)
+    assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|localStorage|indexedDB|document\.cookie|createObjectURL|\.download\b|window\.open/.test(text), `src/${f} makes no request of its own`)
   }
   for (const f of ['player.css']) assert.ok(!/@import|url\(\s*["']?(?:https?:)?\/\//.test(read(`src/${f}`)), f)
   assert.match(read('src/Player.tsx'), /new RTCPeerConnection\(\)/, 'no STUN or TURN server of its own is named')
@@ -85,12 +85,10 @@ test('src/witty.js is the SDK bridge, with params and close', () => {
   assert.ok(/params:\s*hello\.params/.test(bridge) && /ask\('close'/.test(bridge))
 })
 
-test('the commands screens.json runs call routes api.json has, with the placeholders their paths need', () => {
+test('the commands screens.json declares are the module\'s own wittyrigs: commands, each saying what it does', () => {
   for (const c of screens.commands) {
-    const r = operations.get(c.call)
-    assert.ok(r, `${c.op} calls ${c.call}`)
-    assert.ok(c.op.startsWith('wittyrigs.'))
-    for (const p of r.path.matchAll(/\{(\w+)\}/g)) assert.equal(p[1], 'id', `${c.op}: the row gives the item as id`)
+    assert.ok(c.op.startsWith('wittyrigs:'), c.op)
+    assert.ok(c.label && c.description, `${c.op} says what it does`)
   }
 })
 
@@ -113,7 +111,23 @@ test('the screens name views, sources and pages that exist, and the play page is
 test('the settings settings.json declares are the ones the module reads', () => {
   const settings = JSON.parse(read('settings.json'))
   const rust = readFileSync(join(root, 'crates/wittyrigs/src/settings.rs'), 'utf8')
-  for (const k of Object.keys(settings.properties)) assert.match(rust, new RegExp(`"${k}"`), `${k} is read`)
+  // The play settings are each person's, read by the shared play plan (WittyCouch's play.rs).
+  for (const k of Object.keys(settings.properties).filter((k) => !k.startsWith('play'))) assert.match(rust, new RegExp(`"${k}"`), `${k} is read`)
   assert.equal(settings.properties.maxStreams.default, 2)
   assert.deepEqual([settings.properties.maxStreams.minimum, settings.properties.maxStreams.maximum], [1, 16])
+})
+
+test('the play settings are each person\'s own, and the page keeps them with the module, not in its own storage', () => {
+  const settings = JSON.parse(read('settings.json'))
+  for (const k of ['playHeight', 'playFrameRate', 'playBitrate']) {
+    assert.equal(settings.properties[k]['x-witty-scope'], 'person', k)
+    assert.equal(settings.properties[k].default, undefined, `${k}: unset until chosen, so the device's own default holds`)
+  }
+  assert.deepEqual(settings.properties.playHeight.oneOf.map((o) => o.const), [720, 1080, 1440, 2160])
+  assert.deepEqual(settings.properties.playFrameRate.oneOf.map((o) => o.const), [30, 60, 90, 120])
+  assert.deepEqual([settings.properties.playBitrate.minimum, settings.properties.playBitrate.maximum], [2000, 150000])
+  assert.match(read('src/host.ts'), /settings\.get\(\)/)
+  assert.match(read('src/host.ts'), /settings\.save\(/)
+  assert.match(read('src/Player.tsx'), /host\.keep\(/)
+  assert.ok(!/PREF_KEY|loadPrefs|savePrefs|localStorage/.test(read('src/Player.tsx') + read('src/prefs.ts')), 'no storage of its own')
 })

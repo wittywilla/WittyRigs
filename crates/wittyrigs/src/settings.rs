@@ -6,6 +6,7 @@
 use serde_json::Value;
 use std::collections::BTreeMap;
 use witty::module::Person;
+use wittycouch::play::PlayRequest;
 
 /// What an administrator set.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,11 +20,14 @@ pub struct Settings {
     pub public_ip: String,
     /// STUN servers for remote players, separated by commas or spaces.
     pub stun: String,
+    /// What the person asking chose for their streams (their own settings): a 0 is a choice not
+    /// made, which the device's own default fills.
+    pub chosen: PlayRequest,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { max_streams: 2, media_port: None, public_ip: String::new(), stun: String::new() }
+        Self { max_streams: 2, media_port: None, public_ip: String::new(), stun: String::new(), chosen: PlayRequest::default() }
     }
 }
 
@@ -49,7 +53,13 @@ impl Settings {
             media_port: None,
             public_ip: values.get("publicIp").and_then(text).unwrap_or_default().trim().to_owned(),
             stun: values.get("stun").and_then(text).unwrap_or_default().trim().to_owned(),
+            chosen: PlayRequest::default(),
         }
+    }
+
+    /// The settings the host answered: the administrator's, and the calling person's own choices.
+    pub fn from_host(s: &witty::host::Settings) -> Self {
+        Self { chosen: PlayRequest::chosen(s), ..Self::from_values(&s.values) }
     }
 
     /// The STUN servers, as written separated by commas or spaces.
