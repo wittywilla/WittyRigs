@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 
-//! The settings an administrator leaves (settings.json), with 0.9's defaults, and who is asking.
+//! The settings an administrator leaves (settings.json), read as the types it declares, and who is
+//! asking.
 
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -31,17 +32,14 @@ impl Default for Settings {
     }
 }
 
-/// A setting's value as text, whatever type it was written as.
+/// A text setting; anything else counts as not set.
 fn text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => n.as_i64().map(|n| n.to_string()).or_else(|| n.as_f64().map(|f| (f as i64).to_string())),
-        _ => None,
-    }
+    v.as_str().map(str::to_owned)
 }
 
+/// A whole-number setting, or `def` when it isn't one.
 fn num(values: &BTreeMap<String, Value>, key: &str, def: i64) -> i64 {
-    values.get(key).and_then(text).and_then(|s| s.trim().parse().ok()).unwrap_or(def)
+    values.get(key).and_then(Value::as_i64).unwrap_or(def)
 }
 
 impl Settings {
