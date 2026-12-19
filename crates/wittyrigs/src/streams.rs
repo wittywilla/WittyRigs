@@ -289,6 +289,7 @@ impl App {
         r
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn start_stream_inner(
         self: &Arc<Self>,
         who: &Who,

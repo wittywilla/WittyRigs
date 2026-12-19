@@ -10,7 +10,7 @@ use crate::{
     rigs::{DevicePin, Update},
     routes::gate,
 };
-use serde_json::{Value, json};
+use serde_json::Value;
 use witty::{Answer, Cx, Problem, module::CommandRequest};
 
 /// The names a page's commands have, as the module registers them.
