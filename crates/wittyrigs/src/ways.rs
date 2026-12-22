@@ -22,7 +22,6 @@ const ANDROID_SOURCE: &str = "https://github.com/moonlight-stream/moonlight-andr
 const IOS_SOURCE: &str = "https://github.com/moonlight-stream/moonlight-ios";
 const PLAY_STORE: &str = "https://play.google.com/store/apps/details?id=com.limelight";
 /// The client app's package on Android, which `witty.json` lists in `launches`.
-pub const ANDROID_PACKAGE: &str = "com.limelight";
 const APP_STORE: &str = "https://apps.apple.com/us/app/moonlight-game-streaming/id1000551566";
 
 /// What a device is: which kind of app asks, and on which system.
