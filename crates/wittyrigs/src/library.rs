@@ -54,6 +54,8 @@ pub fn entries_for(rig: &Rig, apps: &[AppRec]) -> Vec<LibraryEntry> {
             tags: vec![tag.clone()],
             fields: fields_of(rig.id, a.id),
             rating: None,
+            module_kind: None,
+            file: None,
         })
         .collect()
 }
