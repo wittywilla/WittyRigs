@@ -68,11 +68,6 @@ witty test
 
 GNU Affero General Public License v3.0 (or later): see [LICENSE](LICENSE) and [NOTICE](NOTICE). If you redistribute it or build on it, please keep the NOTICE attribution. It contains no Sunshine code. Sunshine is GPL-3.0 and stays a separate program, which this only looks for. Each release archive carries a `THIRD-PARTY-NOTICES.txt` for what its programs link.
 
-
-## Releasing
-
-`witty bump` raises the version everywhere it is written. The Release workflow (`.github/workflows/release.yml`, written by `witty workflows`) builds the program for every system, signs the checksum list and publishes a release. Nothing is tagged or published without an explicit go-ahead.
-
 <!-- witty -->
 ## Releases
 
