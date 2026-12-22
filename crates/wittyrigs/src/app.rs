@@ -52,7 +52,7 @@ pub struct Tuning {
     pub start_limit: Duration,
     /// Browsers on this machine may connect (a test's does).
     pub loopback_media: bool,
-    /// The port this server's own Sunshine answers on; 0 is the usual one.
+    /// The port this server's own game-streaming host answers on; 0 is the usual one.
     pub local_port: u16,
     /// How often a PC that was woken to play is asked, and how long it is waited for.
     pub wake_wait: Wait,
@@ -356,15 +356,17 @@ pub fn state_for(paired: bool, r: Result<Info, Error>) -> RigState {
             s
         }
         Ok(info) => RigState::new("online", "Ready to play.").versioned(&info.version),
-        Err(Error::Refused) => RigState::new("no-sunshine", "This PC is on, but Sunshine isn't running on it. Start Sunshine on that PC."),
+        Err(Error::Refused) => {
+            RigState::new("no-sunshine", "This PC is on, but its game-streaming host isn't running. Start it on that PC.")
+        }
         Err(Error::NoAnswer) => RigState::new("asleep", "This PC isn't answering. It's asleep, turned off, or not on this network."),
         Err(Error::NotPaired) => RigState::new("not-paired", "This PC no longer trusts this server, so it has to be paired again."),
         Err(Error::CertChanged) => RigState::new(
             "cert-changed",
-            "Something other than the PC you paired with answered at that address, so it wasn't trusted. If you reinstalled Sunshine, pair it again. If not, check what's at that address.",
+            "Something other than the PC you paired with answered at that address, so it wasn't trusted. If you reinstalled its game-streaming host, pair it again. If not, check what's at that address.",
         ),
         Err(Error::Blocked(_)) => RigState::new("error", "This PC's address isn't allowed."),
-        Err(_) => RigState::new("error", "This PC answered with something that isn't from Sunshine."),
+        Err(_) => RigState::new("error", "This PC answered with something that isn't from a game-streaming host."),
     };
     if s.message.is_empty() {
         s.message = "Something is wrong with this PC.".into();

@@ -48,7 +48,7 @@ pub struct RigView {
     /// Administrators: its base port, when it isn't the usual one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<u16>,
-    /// Administrators: where Moonlight reaches it from away from home.
+    /// Administrators: where a streaming app reaches it from away from home.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remote_address: Option<String>,
     /// Administrators: its server's version.
@@ -112,9 +112,12 @@ pub fn admin(who: &Who) -> Res<()> {
 fn connect_message(err: &Error) -> (u16, String) {
     match err {
         Error::Refused => (502, "That PC is on, but Sunshine isn't running on it. Install or start Sunshine, then try again.".into()),
-        Error::BadAnswer => (502, "Something answered at that address, but it isn't Sunshine.".into()),
+        Error::BadAnswer => (502, "Something answered at that address, but it isn't a game-streaming host.".into()),
         Error::Blocked(_) => (400, "That address isn't allowed here.".into()),
-        _ => (502, "That PC didn't answer. Check the address, that it's on, and that Sunshine is installed and running.".into()),
+        _ => (
+            502,
+            "That PC didn't answer. Check the address, that it's on, and that its game-streaming host is installed and running.".into(),
+        ),
     }
 }
 
@@ -294,7 +297,7 @@ impl App {
         }
     }
 
-    /// Adds a PC: it has to answer as Sunshine. Its library is made on the server.
+    /// Adds a PC: it has to answer as a game-streaming host. Its library is made on the server.
     pub async fn add(&self, who: &Who, h: &Hosts, address: &str, name: &str, confirm_public: bool) -> Res<RigView> {
         admin(who)?;
         let c = check(address).await?;

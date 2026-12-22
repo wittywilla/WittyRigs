@@ -12,7 +12,7 @@
     {
       "type": "wittyrigs.rigs",
       "label": "Game PCs",
-      "description": "The gaming PCs running Sunshine this profile can see (those with a game it may play), each with how it's doing, opening its own page.",
+      "description": "The gaming PCs running a game-streaming host this profile can see (those with a game it may play), each with how it's doing, opening its own page.",
       "icon": "devices",
       "yields": [
         "view"
@@ -95,7 +95,7 @@
     {
       "type": "wittyrigs.found",
       "label": "PCs on the network",
-      "description": "For an administrator: the PCs on this server's network that answer as Sunshine, each to add with one press. Nothing for anyone else.",
+      "description": "For an administrator: the PCs on this server's network that answer as game-streaming hosts, each to add with one press. Nothing for anyone else.",
       "icon": "search",
       "yields": [
         "view"
@@ -106,15 +106,15 @@
     },
     {
       "type": "wittyrigs.local",
-      "label": "This server's Sunshine",
-      "description": "For an administrator: whether Sunshine is installed and running on this server, and a row to offer its games or stop. Nothing for anyone else.",
+      "label": "This server's game-streaming host",
+      "description": "For an administrator: whether a game-streaming host is installed and running on this server, and a row to offer its games or stop. Nothing for anyone else.",
       "icon": "settings",
       "yields": [
         "view"
       ],
       "cardStyle": "tile",
       "paged": false,
-      "title": "This server's Sunshine"
+      "title": "This server's game-streaming host"
     },
     {
       "type": "wittyrigs.play",
@@ -213,15 +213,15 @@
     },
     {
       "type": "wittyrigs.deviceForm",
-      "label": "Pair a Moonlight app: its controls",
-      "description": "For an administrator: the controls that pair a Moonlight app with a PC through Sunshine's own login (the PIN the app shows, a name for the device, Sunshine's user name and password). Nothing for anyone else.",
+      "label": "Pair a streaming app: its controls",
+      "description": "For an administrator: the controls that pair a streaming app with a PC through the host's own login (the PIN the app shows, a name for the device, the host's user name and password). Nothing for anyone else.",
       "icon": "plug",
       "yields": [
         "view"
       ],
       "cardStyle": "tile",
       "paged": false,
-      "title": "A Moonlight app",
+      "title": "A streaming app",
       "params": [
         {
           "name": "rig",
@@ -237,7 +237,7 @@
     {
       "op": "wittyrigs:rig.add",
       "label": "Add",
-      "description": "Administrators: adds a PC found on the network (item: its address and port), which has to answer as Sunshine."
+      "description": "Administrators: adds a PC found on the network (item: its address and port), which has to answer as a game-streaming host."
     },
     {
       "op": "wittyrigs:rig.wake",
@@ -298,22 +298,22 @@
     {
       "op": "wittyrigs:game.start",
       "label": "Start it on the PC",
-      "description": "Starts a game on its PC (item: the game's ID), to pick up in Moonlight with Resume."
+      "description": "Starts a game on its PC (item: the game's ID), to pick up in a streaming app with Resume."
     },
     {
       "op": "wittyrigs:local.on",
       "label": "Offer this server's games",
-      "description": "Administrators: offers the Sunshine on this server as a game PC."
+      "description": "Administrators: offers the game-streaming host on this server as a game PC."
     },
     {
       "op": "wittyrigs:local.off",
       "label": "Stop offering them",
-      "description": "Administrators: stops offering the Sunshine on this server, and takes its library away."
+      "description": "Administrators: stops offering the game-streaming host on this server, and takes its library away."
     },
     {
       "op": "wittyrigs:rig.new",
       "label": "Add the PC",
-      "description": "Administrators: adds a PC by the address typed (params.address, name, confirmPublic for one on the internet); it has to answer as Sunshine.",
+      "description": "Administrators: adds a PC by the address typed (params.address, name, confirmPublic for one on the internet); it has to answer as a game-streaming host.",
       "params": [
         {
           "name": "address",
@@ -368,7 +368,7 @@
     {
       "op": "wittyrigs:rig.device",
       "label": "Pair the app",
-      "description": "Administrators: pairs a Moonlight app with a game PC (item: its number) through Sunshine's own login, which is used once and never kept.",
+      "description": "Administrators: pairs a streaming app with a game PC (item: its number) through the host's own login, which is used once and never kept.",
       "params": [
         {
           "name": "pin",
@@ -384,13 +384,13 @@
         {
           "name": "username",
           "type": "string",
-          "label": "Sunshine's user name",
+          "label": "Host user name",
           "required": true
         },
         {
           "name": "password",
           "type": "string",
-          "label": "Sunshine's password",
+          "label": "Host password",
           "required": true
         }
       ]
@@ -419,14 +419,14 @@
       "title": "Game PCs",
       "icon": "devices",
       "scope": "wittyrigs",
-      "description": "Game PCs on every app: the gaming PCs this profile can see, and for an administrator the PCs on the network to add, adding one by its address, and this server's own Sunshine.",
+      "description": "Game PCs on every app: the gaming PCs this profile can see, and for an administrator the PCs on the network to add, adding one by its address, and this server's own game-streaming host.",
       "sections": [
         {
           "id": "rigs",
           "component": "List",
           "props": {
             "empty": "message",
-            "emptyText": "No game PCs here yet. An administrator adds a gaming PC running Sunshine; its games become a library.",
+            "emptyText": "No game PCs here yet. An administrator adds a gaming PC running a game-streaming host; its games become a library.",
             "focusable": true,
             "title": "Game PCs"
           },
@@ -439,7 +439,7 @@
           "component": "List",
           "props": {
             "empty": "message",
-            "emptyText": "No other PC on this network answers as Sunshine. Start Sunshine on the PC, or add it by its address in a browser.",
+            "emptyText": "No other PC on this network answers as a game-streaming host. Start the host on the PC, or add it by its address in a browser.",
             "focusable": true,
             "title": "On your network"
           },
@@ -475,8 +475,8 @@
               "component": "ListItem",
               "props": {
                 "icon": "settings",
-                "title": "This server's own Sunshine",
-                "subtitle": "Offer the games of Sunshine on this server's own hardware",
+                "title": "This server's own game-streaming host",
+                "subtitle": "Offer the games of a game-streaming host on this server's own hardware",
                 "to": "/page/wittyrigs-local"
               }
             }
@@ -646,10 +646,10 @@
     {
       "id": "wittyrigs-local",
       "kind": "custom",
-      "title": "This server's Sunshine",
+      "title": "This server's game-streaming host",
       "icon": "settings",
       "scope": "wittyrigs",
-      "description": "For an administrator: offer the Sunshine installed on this server as a game PC.",
+      "description": "For an administrator: offer the game-streaming host installed on this server as a game PC.",
       "sections": [
         {
           "id": "local",
@@ -832,7 +832,7 @@
           "id": "intro",
           "component": "Text",
           "props": {
-            "text": "Type the address of a PC that runs Sunshine. It has to answer, and it is given a library here for its games. Pair it afterwards from its page."
+            "text": "Type the address of a PC that runs a game-streaming host. It has to answer, and it is given a library here for its games. Pair it afterwards from its page."
           }
         },
         {
@@ -881,7 +881,7 @@
           "id": "intro",
           "component": "Text",
           "props": {
-            "text": "Its name here, where this server finds it, and where Moonlight reaches it from away from home. Without an address for away, a person away from home is told to join your private network first."
+            "text": "Its name here, where this server finds it, and where a streaming app reaches it from away from home. Without an address for away, a person away from home is told to join your private network first."
           }
         },
         {
@@ -923,16 +923,16 @@
     {
       "id": "wittyrigs-device",
       "kind": "custom",
-      "title": "Pair a Moonlight app",
+      "title": "Pair a streaming app",
       "icon": "plug",
       "scope": "wittyrigs",
-      "description": "For an administrator: pair a Moonlight app with a game PC through Sunshine. Opened with ?item=<its number>.",
+      "description": "For an administrator: pair a streaming app with a game PC through the host on that PC. Opened with ?item=<its number>.",
       "sections": [
         {
           "id": "intro",
           "component": "Text",
           "props": {
-            "text": "Open Moonlight on the device and choose this PC: it shows a PIN. Type it here with Sunshine's own login for that PC, and the app is paired without typing the PIN on the PC. The password is used once and never kept."
+            "text": "Open Moonlight on the device and choose this PC: it shows a PIN. Type it here with the host's own login for that PC, and the app is paired without typing the PIN on the PC. The password is used once and never kept."
           }
         },
         {

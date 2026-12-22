@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 
-//! This server's own Sunshine, offered as a game PC: off until an administrator turns it on.
+//! This server's own game-streaming host, offered as a game PC: off until an administrator turns it on.
 
 use crate::{
     app::App,
@@ -16,10 +16,10 @@ use serde::Serialize;
 use std::time::Duration;
 use wittycouch_gamestream::Client;
 
-/// What the library of this server's own Sunshine is called.
+/// What the library of this server's own game-streaming host is called.
 pub const LOCAL_NAME: &str = "This server's games";
 
-/// How this server's own Sunshine is.
+/// How this server's own game-streaming host is.
 #[derive(Debug, Serialize)]
 pub struct LocalStatus {
     /// It is offered.
@@ -74,7 +74,8 @@ impl App {
         if self.store.local_rig().is_some() {
             return Ok(());
         }
-        let info = self.local_client().hello().await.map_err(|_| Fail::new(502, "Sunshine on this server didn't answer."))?;
+        let info =
+            self.local_client().hello().await.map_err(|_| Fail::new(502, "The game-streaming host on this server didn't answer."))?;
         let library = library::create(&h.module, LOCAL_NAME).await?;
         let rig = Rig {
             id: 0,
@@ -106,7 +107,7 @@ impl App {
         if !on && let Some(rig) = self.store.local_rig() {
             self.remove_rig(h, &rig, true).await?;
         }
-        eprintln!("wittyrigs: this server's Sunshine was turned {} (account {})", if on { "on" } else { "off" }, who.id);
+        eprintln!("wittyrigs: this server's game-streaming host was turned {} (account {})", if on { "on" } else { "off" }, who.id);
         self.local_state(who, h).await
     }
 }

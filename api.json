@@ -33,7 +33,7 @@
       "post": {
         "operationId": "rigsAdd",
         "summary": "Adds a PC.",
-        "description": "It has to answer as Sunshine, and gets a library on the server for its games. An address on the internet needs confirmPublic.",
+        "description": "It has to answer as a game-streaming host, and gets a library on the server for its games. An address on the internet needs confirmPublic.",
         "x-witty-auth": "admin",
         "requestBody": {
           "required": false,
@@ -379,7 +379,7 @@
       "post": {
         "operationId": "rigsDevicePin",
         "summary": "Types a PIN for another device.",
-        "description": "Passes Sunshine's own sign-in through once; it is never kept.",
+        "description": "Passes the host's own sign-in through once; it is never kept.",
         "x-witty-auth": "admin",
         "parameters": [
           {
@@ -778,7 +778,7 @@
       "post": {
         "operationId": "rigsStart",
         "summary": "Starts a game on its PC.",
-        "description": "For a device that picks it up in Moonlight with Resume.",
+        "description": "For a device that picks it up in a streaming app with Resume.",
         "x-witty-auth": "user",
         "parameters": [
           {
@@ -1070,7 +1070,7 @@
     "/local": {
       "get": {
         "operationId": "rigsLocal",
-        "summary": "This server's own Sunshine.",
+        "summary": "This server's own game-streaming host.",
         "description": "Whether it is installed, running and offered.",
         "x-witty-auth": "admin",
         "responses": {

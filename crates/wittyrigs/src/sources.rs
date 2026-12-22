@@ -3,7 +3,7 @@
 
 //! The data behind the Game PCs screens (screens.json), which every app draws, a television's
 //! included: the PCs a person can see, one PC and what can be done to it, the PCs found on the
-//! network, this server's own Sunshine, and the ways to play one game. The commands the rows carry
+//! network, this server's own game-streaming host, and the ways to play one game. The commands the rows carry
 //! call the module's routes (api.json) by operation. No row says where a PC is, except the ways to
 //! play one game: like the play route's answer, they carry the address a person's own Moonlight
 //! needs (at home, or the one set for away), and none when nothing would reach it.
@@ -31,7 +31,7 @@ pub const RIGS: &str = "wittyrigs.rigs";
 pub const RIG: &str = "wittyrigs.rig";
 /// PCs answering on this server's network, each with Add.
 pub const FOUND: &str = "wittyrigs.found";
-/// This server's own Sunshine.
+/// This server's own game-streaming host.
 pub const LOCAL: &str = "wittyrigs.local";
 /// The ways to play one game.
 pub const PLAY: &str = "wittyrigs.play";
@@ -41,7 +41,7 @@ pub const GAME: &str = "wittyrigs.game";
 pub const ADD_FORM: &str = "wittyrigs.addForm";
 /// The controls that change a PC's name and addresses.
 pub const EDIT_FORM: &str = "wittyrigs.editForm";
-/// The controls that pair a Moonlight app with a PC.
+/// The controls that pair a streaming app with a PC.
 pub const DEVICE_FORM: &str = "wittyrigs.deviceForm";
 
 /// The library page of one PC (kind `library`, for libraries of kind `rig`).
@@ -57,7 +57,10 @@ pub const PAGE_GAME: &str = "wittyrigs-game";
 pub const PAGE_ADD: &str = "wittyrigs-add";
 /// The page that changes a PC's name and addresses.
 pub const PAGE_EDIT: &str = "wittyrigs-edit";
-/// The page that pairs a Moonlight app with a PC.
+/// Every source screens.json names, all of which the module has to answer.
+pub const ALL: [&str; 9] = [RIGS, RIG, FOUND, LOCAL, PLAY, GAME, ADD_FORM, EDIT_FORM, DEVICE_FORM];
+
+/// The page that pairs a streaming app with a PC.
 pub const PAGE_DEVICE: &str = "wittyrigs-device";
 
 /// Wake a PC.
@@ -86,10 +89,10 @@ pub const CMD_NEW: &str = "wittyrigs:rig.new";
 /// Change a PC's name and addresses.
 #[cfg(test)]
 pub const CMD_UPDATE: &str = "wittyrigs:rig.update";
-/// Pair a Moonlight app with a PC.
+/// Pair a streaming app with a PC.
 #[cfg(test)]
 pub const CMD_DEVICE: &str = "wittyrigs:rig.device";
-/// Offer this server's own Sunshine.
+/// Offer this server's own game-streaming host.
 pub const CMD_LOCAL_ON: &str = "wittyrigs:local.on";
 /// Stop offering it.
 pub const CMD_LOCAL_OFF: &str = "wittyrigs:local.off";
@@ -169,7 +172,7 @@ pub fn state_label(state: &str) -> &'static str {
         "online" => "Ready",
         "busy" => "Playing",
         "asleep" => "Asleep",
-        "no-sunshine" => "Sunshine off",
+        "no-sunshine" => "Host off",
         "not-paired" => "Not paired",
         _ => "Needs a look",
     }
@@ -279,7 +282,7 @@ impl App {
             .filter(|f| !f.added)
             .map(|f| {
                 let addr = if f.port != 0 && f.port != DEFAULT_PORT { format!("{}:{}", f.address, f.port) } else { f.address.clone() };
-                let mut r = trailing(row(&format!("found-{addr}"), &f.name, &format!("Sunshine {}", f.version), "plus"), "Add");
+                let mut r = trailing(row(&format!("found-{addr}"), &f.name, &format!("Version {}", f.version), "plus"), "Add");
                 r.insert("action".into(), json!({ "type": "command", "op": CMD_ADD, "item": addr, "params": { "address": addr } }));
                 r
             })
@@ -289,8 +292,12 @@ impl App {
     async fn local_rows(&self, who: &Who, h: &Hosts) -> Vec<Row> {
         let Ok(st) = self.local_state(who, h).await else { return Vec::new() };
         let op = if st.enabled { CMD_LOCAL_OFF } else { CMD_LOCAL_ON };
-        let mut switch =
-            row("enabled", "Offer this server's games", "Its Sunshine's games become a library, played like any game PC's.", "settings");
+        let mut switch = row(
+            "enabled",
+            "Offer this server's games",
+            "Its game-streaming host's games become a library, played like any game PC's.",
+            "settings",
+        );
         switch.insert("control".into(), json!({ "type": "switch", "value": st.enabled }));
         let mut act = json!({ "type": "command", "op": op, "item": "local", "params": {} });
         if !st.enabled {
@@ -312,10 +319,10 @@ impl App {
             "info",
         );
         licence.insert("action".into(), json!({ "type": "external", "url": st.source }));
-        let mut out = vec![switch, row("installed", "Sunshine", &installed, "info"), licence];
+        let mut out = vec![switch, row("installed", "Game-streaming host", &installed, "info"), licence];
         if st.enabled {
             let running = if st.running { "Running." } else { "Not running. Start Sunshine on this server." };
-            out.push(row("running", "Sunshine on this server", running, "info"));
+            out.push(row("running", "Game-streaming host on this server", running, "info"));
             if let Some(v) = &st.rig {
                 out.push(rig_row(v));
             }
@@ -364,8 +371,8 @@ impl App {
         if v.paired {
             out.push(link(
                 "device",
-                "Pair a Moonlight app",
-                "Types the PIN a Moonlight app shows into Sunshine on that PC.",
+                "Pair a streaming app",
+                "Types the PIN a streaming app shows into the host on that PC.",
                 "plug",
                 PAGE_DEVICE,
             ));
@@ -458,7 +465,7 @@ impl App {
             field(
                 "remoteAddress",
                 "Address away from home",
-                "Where Moonlight reaches it from outside your network, such as a VPN address. Left empty, there is none.",
+                "Where a streaming app reaches it from outside your network, such as a VPN address. Left empty, there is none.",
                 "globe",
                 v.remote_address.as_deref().unwrap_or(""),
             ),
@@ -617,11 +624,11 @@ fn add_form() -> Vec<Row> {
         field(
             "address",
             "Address",
-            "Its name or number on your network, with a port only when it isn't the usual one. It has to answer as Sunshine.",
+            "Its name or number on your network, with a port only when it isn't the usual one. It has to answer as a game-streaming host.",
             "devices",
             "",
         ),
-        field("name", "Name", "What to call it. Left empty, it keeps the name Sunshine gives it.", "settings", ""),
+        field("name", "Name", "What to call it. Left empty, it keeps the name the PC gives itself.", "settings", ""),
         switch(
             "confirmPublic",
             "Add it anyway if it's on the internet",
@@ -631,12 +638,12 @@ fn add_form() -> Vec<Row> {
     ]
 }
 
-/// What pairs a Moonlight app with a PC, through Sunshine's own page there.
+/// What pairs a streaming app with a PC, through Sunshine's own page there.
 fn device_form(rig: &Rig) -> Vec<Row> {
     let mut password = field(
         "password",
-        "Sunshine's password",
-        &format!("The one for Sunshine on {}. It is used once and never kept.", rig.name),
+        "Host password",
+        &format!("The one for the game-streaming host on {}. It is used once and never kept.", rig.name),
         "user",
         "",
     );
@@ -644,9 +651,9 @@ fn device_form(rig: &Rig) -> Vec<Row> {
         c.insert("secret".into(), json!(true));
     }
     vec![
-        field("pin", "PIN", "The four digits the Moonlight app shows.", "info", ""),
-        field("device", "Name of the app's device", "Such as Living room TV. Left empty, Sunshine names it.", "settings", ""),
-        field("username", "Sunshine's user name", "", "user", ""),
+        field("pin", "PIN", "The four digits the streaming app shows.", "info", ""),
+        field("device", "Name of the app's device", "Such as Living room TV. Left empty, the PC names it.", "settings", ""),
+        field("username", "Host user name", "", "user", ""),
         password,
     ]
 }

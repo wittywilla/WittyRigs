@@ -73,7 +73,7 @@ pub fn start_error(admin: bool, err: &Error) -> Fail {
         Error::CertChanged => Fail::new(409, "Something other than the PC that was paired answered, so it wasn't trusted."),
         Error::Status { message, .. } => Fail::new(502, format!("The PC couldn't start it. {message}")),
         e if admin => Fail::new(502, state_for(true, Err(clone_err(e))).message),
-        _ => Fail::new(502, "This PC couldn't be reached. It may be asleep or off, or Sunshine may not be running."),
+        _ => Fail::new(502, "This PC couldn't be reached. It may be asleep or off, or its game-streaming host may not be running."),
     }
 }
 
@@ -212,7 +212,7 @@ impl App {
         let setup = if !address.is_empty() && !dev.os.is_empty() { ways::setup_steps(&rig.name, &address, rig.port) } else { Vec::new() };
         if set.away && address.is_empty() {
             message = format!(
-                "{message} You're away from home, and Moonlight can't reach this PC from here unless you connect both to a private network first: see the guide."
+                "{message} You're away from home, and a streaming app can't reach this PC from here unless you connect both to a private network first: see the guide."
             )
             .trim()
             .to_owned();

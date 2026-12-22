@@ -73,13 +73,13 @@ pub struct Rig {
     /// What it offers, as last read.
     #[serde(default)]
     pub apps: Vec<AppRec>,
-    /// It is this server's own Sunshine, whose address is this machine.
+    /// It is this server's own game-streaming host, whose address is this machine.
     #[serde(default)]
     pub local: bool,
 }
 
 impl Rig {
-    /// This server's own Sunshine.
+    /// This server's own game-streaming host.
     pub fn is_local(&self) -> bool {
         self.local
     }
@@ -147,7 +147,7 @@ impl Store {
         self.lock().rigs.iter().find(|r| r.library == library).cloned()
     }
 
-    /// This server's own Sunshine, when it has been added.
+    /// This server's own game-streaming host, when it has been added.
     pub fn local_rig(&self) -> Option<Rig> {
         self.lock().rigs.iter().find(|r| r.is_local()).cloned()
     }
@@ -182,12 +182,12 @@ impl Store {
         Ok(Some(r))
     }
 
-    /// Whether this server's own Sunshine is offered.
+    /// Whether this server's own game-streaming host is offered.
     pub fn local(&self) -> bool {
         self.lock().local
     }
 
-    /// Turns the offer of this server's own Sunshine on or off.
+    /// Turns the offer of this server's own game-streaming host on or off.
     pub fn set_local(&self, on: bool) -> io::Result<()> {
         let mut d = self.lock();
         d.local = on;

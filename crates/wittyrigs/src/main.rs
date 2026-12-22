@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// WittyRigs - Game PCs running Sunshine as games libraries of a WittyMediaServer.
+// WittyRigs - Game PCs running a game-streaming host as games libraries of a WittyMediaServer.
 // Copyright (C) 2026 WittyWilla and contributors
 //
 // This program is free software: you can redistribute it and/or modify
@@ -16,11 +16,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! WittyRigs, a module for WittyMediaServer (module API 7): gaming PCs running Sunshine as games
-//! libraries the server holds, with their games as items, and this server's own Sunshine as one
+//! WittyRigs, a module for WittyMediaServer (module API 7): gaming PCs running a game-streaming host as games
+//! libraries the server holds, with their games as items, and this server's own game-streaming host as one
 //! more. A person plays a game in the page (the stream is `wittycouch`'s relay, linked in), starts
-//! it on the PC to pick up in Moonlight, or opens Moonlight by hand. The pages that need a
-//! browser are the module's views (`play`, `manage`); the rest are screens (screens.json), drawn
+//! it on the PC to pick up in Moonlight, or opens Moonlight by hand. The page that needs a
+//! browser is the module's view (`play`); the rest are screens (screens.json), drawn
 //! by every app from the sources and commands here.
 
 mod app;
@@ -48,13 +48,9 @@ async fn main() -> std::process::ExitCode {
     let m = witty::Module::new()
         .routes(routes::router())
         .busy(routes::busy)
-        .source(sources::RIGS, src(sources::RIGS))
-        .source(sources::RIG, src(sources::RIG))
-        .source(sources::FOUND, src(sources::FOUND))
-        .source(sources::LOCAL, src(sources::LOCAL))
-        .source(sources::PLAY, src(sources::PLAY))
         .event(witty::events::USER_DELETED, routes::user_deleted)
         .event(witty::events::LIBRARY_REMOVED, routes::library_removed)
         .uninstall(routes::uninstall);
+    let m = sources::ALL.into_iter().fold(m, |m, name| m.source(name, src(name)));
     commands::NAMES.into_iter().fold(m, |m, name| m.command(name, cmd(name))).run().await
 }

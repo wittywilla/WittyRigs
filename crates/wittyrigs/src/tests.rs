@@ -1134,7 +1134,7 @@ async fn the_forms_hold_the_controls_their_commands_take() {
     assert_eq!(one(&edit, "remoteAddress")["value"], "");
     assert!(r.app.rows(&person(), &granted(), &r.admin, sources::EDIT_FORM, &req).await.is_empty());
     assert!(r.app.rows(&ADMIN, &granted(), &r.admin, sources::EDIT_FORM, &asked(&[("rig", json!(999))])).await.is_empty());
-    // Pair a Moonlight app: the PIN, a name, and Sunshine's own login, whose password is a secret.
+    // Pair a streaming app: the PIN, a name, and the host's own login, whose password is a secret.
     let dev = r.app.rows(&ADMIN, &granted(), &r.admin, sources::DEVICE_FORM, &req).await;
     assert_eq!(names(&dev), takes(sources::CMD_DEVICE));
     assert_eq!(one(&dev, "password")["secret"], true);
@@ -1167,17 +1167,8 @@ fn read_screens() -> Value {
 fn every_page_asks_sources_that_exist_and_has_something_to_select() {
     let screens = read_screens();
     let sources: Vec<&str> = screens["sources"].as_array().unwrap().iter().map(|s| s["type"].as_str().unwrap()).collect();
-    for want in [
-        sources::RIGS,
-        sources::RIG,
-        sources::FOUND,
-        sources::LOCAL,
-        sources::PLAY,
-        sources::GAME,
-        sources::ADD_FORM,
-        sources::EDIT_FORM,
-        sources::DEVICE_FORM,
-    ] {
+    assert_eq!(sources.len(), sources::ALL.len(), "a source no code answers, or one the screens don't name");
+    for want in sources::ALL {
         assert!(sources.contains(&want), "{want}");
     }
     fn walk<'a>(n: &'a Value, out: &mut Vec<&'a Value>) {
