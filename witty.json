@@ -97,6 +97,12 @@
       }
     ]
   },
+  "launches": [
+    {
+      "android": "com.limelight",
+      "why": "Opens Moonlight on an Android phone or TV, to play a game of a game PC"
+    }
+  ],
   "declares": {
     "logTopics": [
       {
@@ -116,6 +122,7 @@
   "extends": {
     "players": [
       {
+        "kinds": ["rig"],
         "view": "play",
         "mediaKinds": [
           "game"
@@ -128,6 +135,7 @@
         "menu": "account",
         "label": "Shared game PCs",
         "icon": "devices",
+        "kinds": ["game"],
         "run": {
           "page": "wittyrigs"
         }
@@ -145,6 +153,7 @@
         "mediaKinds": [
           "game"
         ],
+        "kinds": ["game"],
         "run": {
           "page": "wittyrigs-play"
         }

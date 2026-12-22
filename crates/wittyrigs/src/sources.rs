@@ -523,6 +523,11 @@ impl App {
             ));
         }
         out.extend(self.moonlight_rows(who, set, h, &item, mode == "page", &v).await);
+        // An Android phone or TV opens the app itself; a page drawn anywhere else leaves this row out.
+        let mut r = row("open", "Open Moonlight", "Then choose the PC and the game.", "play");
+        let store = ways::install_for(if os == "firetv" { "firetv" } else { "android" }).map(|i| i.url);
+        r.insert("action".into(), json!({ "type": "launch", "url": store, "params": { "android": { "package": ways::ANDROID_PACKAGE } } }));
+        out.push(r);
         let install = ways::install_for(&os).or_else(|| ways::install_for("windows"));
         if let Some(i) = install {
             let name = if os.is_empty() { "Get Moonlight".to_owned() } else { format!("Get {}", i.name) };

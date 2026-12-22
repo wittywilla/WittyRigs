@@ -11,20 +11,20 @@ publish = false
 [dependencies]
 bytes = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-getrandom = "0.3"
+getrandom = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["macros", "rt", "sync", "time", "net", "io-util", "fs"] }
-witty = { git = "https://github.com/wittywilla/WittyMediaSDK", rev = "757b9e3b4da5c2e74aa0521a0e726f5793bb5886" }
-wittycouch = { git = "https://github.com/wittywilla/WittyCouch", rev = "6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7" }
-wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7" }
-wittycouch-host = { git = "https://github.com/wittywilla/WittyCouchHost", rev = "72f1b052957be46c3f7dccf52c1183639e462c28" }
+witty = { git = "https://github.com/wittywilla/WittyMediaSDK", rev = "7941de8bd058140ad179b49237d2faf63f1659a2" }
+wittycouch = { git = "https://github.com/wittywilla/WittyCouch", rev = "79929c57ccda7b0f842f490999e8faca984e5a3c" }
+wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "79929c57ccda7b0f842f490999e8faca984e5a3c" }
+wittycouch-host = { git = "https://github.com/wittywilla/WittyCouchHost", rev = "4efa6aecd6b6d3b0e8950dcfd22e793166c3e222" }
 
 [dev-dependencies]
 axum = "0.8"
 tempfile = "3"
-wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7", features = ["fake"] }
+wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "79929c57ccda7b0f842f490999e8faca984e5a3c", features = ["fake"] }
 
 [lints]
 workspace = true
