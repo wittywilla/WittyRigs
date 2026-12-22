@@ -62,6 +62,7 @@ pub async fn settings_of(cx: &Cx) -> Settings {
             Settings::default()
         }
     };
+    set.away = cx.away();
     match cx.host().grants().await {
         Ok(g) => {
             set.media_port = g.port("network.listen.lan", PortRangeProtocol::Udp);
@@ -343,7 +344,9 @@ pub async fn source(cx: Cx, name: &'static str, req: SourceRequest) -> Result<So
         a.reconcile(&h.module).await;
     }
     let rows = a.rows(&who, &settings_of(&cx).await, &h, name, &req).await;
-    Ok(sources::page(&req, rows))
+    // A source that shows nothing to this person asks for nothing again.
+    let refresh = if rows.is_empty() { None } else { a.refresh_sec(name, &req) };
+    Ok(SourceAnswer { refresh_sec: refresh, ..sources::page(&req, rows) })
 }
 
 /// `user.deleted`: that person's streams end.

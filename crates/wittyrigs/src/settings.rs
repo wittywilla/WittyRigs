@@ -24,11 +24,21 @@ pub struct Settings {
     /// What the person asking chose for their streams (their own settings): a 0 is a choice not
     /// made, which the device's own default fills.
     pub chosen: PlayRequest,
+    /// The request came from outside the server's own network (not a setting: `settings_of` fills it
+    /// from the request).
+    pub away: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { max_streams: 2, media_port: None, public_ip: String::new(), stun: String::new(), chosen: PlayRequest::default() }
+        Self {
+            max_streams: 2,
+            media_port: None,
+            public_ip: String::new(),
+            stun: String::new(),
+            chosen: PlayRequest::default(),
+            away: false,
+        }
     }
 }
 
@@ -52,6 +62,7 @@ impl Settings {
             public_ip: values.get("publicIp").and_then(text).unwrap_or_default().trim().to_owned(),
             stun: values.get("stun").and_then(text).unwrap_or_default().trim().to_owned(),
             chosen: PlayRequest::default(),
+            away: false,
         }
     }
 

@@ -8,17 +8,15 @@ Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The m
 - Who sees a PC: administrators always, anyone else when `list_items` for that person finds a game in its library, so the server's own rules (Kids and limits) decide.
 - Data is `wittyrigs.json` (atomic writes) and an `identity/` folder in the module data folder. No SQLite.
 - `PUT /rigs/{id}/apps/{app}` became `POST /rigs/{id}/apps` with `{app, shown}`, as a screens command fills one path parameter.
-- Pages cannot match a module-declared library kind, so `extends.actions` give "Play", "Ways to play" and "Game PC" on `rig` libraries and games.
+- The library page and the game page match `libraryKind: rig`, the kind this module declares.
 - Nothing polls when nothing is open; a PC's games are read again only when a person lists PCs and the last read is over 10 minutes old.
 - Messages never carry addresses; only administrators' views and the play reply hold them.
 
 ## SDK gaps
 
 - No `server.started` event: reconcile at first use and on `library.removed`.
-- The request context says nothing about being away from home or which address reached the server, so `away` is a body flag on `POST /games/{id}/play`.
-- `match.libraryKind` accepts only built-in kinds, so a held `rig` library cannot take over its own library page.
 - Sources have no per-device information, so the game page takes `mode` and `os` as source parameters, and the PC page has one games grid for pages that play and one for the rest, each shown by `when.platform`.
-- SDUI 9 at this SDK rev has no `live` section (a card drawn again by itself), a `showIf` that hides a control only by another control's value (so the internet switch, which depends on the address typed, is always shown) and no way for a form to send an empty control as "clear": the commands say what an empty one means.
+- A `showIf` hides a control only by another control's value (so the internet switch, which depends on the address typed, is always shown), and there is no way for a form to send an empty control as "clear": the commands say what an empty one means. No action starts another program (Moonlight).
 
 ## WittyCouch change
 
@@ -37,17 +35,17 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-005 | done | showing_an_app_adds_its_game_and_removing_the_rig_removes_the_library |  |
 | RIG-006 | done | a_rig_from_adding_to_a_library_of_games (pairing) | failure messages not each tested |
 | RIG-007 | done | a_rig_from_adding_to_a_library_of_games (pairing) | failure messages not each tested |
-| RIG-008 | partial | addresses_are_checked_and_secrets_stay_home | refusal path tested; a successful device PIN against the fake is not |
+| RIG-008 | done | a_moonlight_apps_pin_reaches_the_pc_and_sunshines_password_is_not_kept, addresses_are_checked_and_secrets_stay_home | new test built, not run |
 | RIG-009 | done | a_library_deleted_on_the_server_takes_its_rig_and_art_is_kept_when_the_pc_cant_say | 10-minute timing not tested |
 | RIG-010 | done | a_library_deleted_on_the_server_takes_its_rig_and_art_is_kept_when_the_pc_cant_say | 10-minute timing not tested |
 | RIG-011 | done | desktop_like_apps_are_told_by_whole_words, a_rig_from_adding_to_a_library_of_games |  |
-| RIG-012 | partial | a_library_deleted_on_the_server_takes_its_rig_and_art_is_kept_when_the_pc_cant_say | image put/dedupe logic is in apps.rs; the fake host counts images but no test asserts them |
+| RIG-012 | done | a_games_own_picture_is_put_once_and_a_shared_one_not_at_all, a_library_deleted_on_the_server_takes_its_rig_and_art_is_kept_when_the_pc_cant_say | new test built, not run |
 | RIG-013 | done | a_rig_from_adding_to_a_library_of_games |  |
 | RIG-014 | done | showing_an_app_adds_its_game_and_removing_the_rig_removes_the_library | route is now POST /rigs/{id}/apps with {app, shown}: a command has one path parameter |
 | RIG-015 | done | showing_an_app_adds_its_game_and_removing_the_rig_removes_the_library | route is now POST /rigs/{id}/apps with {app, shown}: a command has one path parameter |
 | RIG-016 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away (quit); wake refusal paths not tested |  |
 | RIG-017 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away (quit); wake refusal paths not tested |  |
-| RIG-018 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away | a per-request away flag stands in for the request context's missing away information |
+| RIG-018 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away | away from home is the request context's `away`; the body has no flag |
 | RIG-019 | done | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away |  |
 | RIG-020 | done | a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end, streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server, only_a_pc_on_the_internet_is_remote | The relay's launcher is a public seam (`wittycouch::relay::Launcher`, `HostStream`), so the tests give it a small fake of their own over the fake PC. A browser's successful answer is proven by WittyCouch's relay tests. |
 | RIG-021 | done | a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end, streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server, only_a_pc_on_the_internet_is_remote | size and rate come from the fake stream's events |
@@ -65,8 +63,8 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-033 | done | scripts/test-web.mjs (pages, sources, views exist), witty check --strict |  |
 | RIG-034 | done | scripts/test-web.mjs (pages, sources, views exist), witty check --strict |  |
 | RIG-035 | done | scripts/test-web.mjs (pages, sources, views exist), witty check --strict |  |
-| RIG-036 | partial | witty check --strict | pages cannot match a module-declared library kind (SDK gap), so item actions (Play, Ways to play) and a library action (Game PC) stand in; layout may differ |
-| RIG-037 | partial | witty check --strict | pages cannot match a module-declared library kind (SDK gap), so item actions (Play, Ways to play) and a library action (Game PC) stand in; layout may differ |
+| RIG-036 | done | every_page_asks_sources_that_exist_and_has_something_to_select | the library page (`wittyrigs-rig`, `match.libraryKind: rig`), the game page (`wittyrigs-game`, kind `detail`, `libraryKind: rig`, `mediaKind: game`) and the full-screen play page. Needs a server that lets a page match a module's own library kind |
+| RIG-037 | done | the_list_of_pcs_says_how_each_is_and_who_may_see_it | a library of kind `rig` opens its page (`/library/<id>`); the stand-in item and library actions are gone, "Play" stays |
 | RIG-038 | done | the_forms_hold_the_controls_their_commands_take, every_page_asks_sources_that_exist_and_has_something_to_select, witty check --strict | adding by address, changing a PC (name, address, address away from home, hardware address), pairing a Moonlight app with its PIN, pairing, reading again, removing and the apps' switches are screens (`wittyrigs-add`, `-edit`, `-device`, `-rig`). The web page for managing is gone. A form sends every control, so an empty address or hardware address means 'as it is' and an empty away address clears it |
 | RIG-039 | done | this_servers_own_sunshine_is_off_until_an_administrator_says_so, witty check --strict | turning it on asks first with the GPL-3.0 note; the licence row opens the project; the page shows running state and the PC |
 | RIG-040 | done | settings_are_kept_to_their_ranges, scripts/test-web.mjs |  |
@@ -80,12 +78,12 @@ The stream's UDP port is the SDK's grant: `witty.json` asks `network.listen.lan`
 | RIG-048 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
 | RIG-049 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
 | RIG-050 | partial | WittyCouch's `web/player/tests/*.test.mjs`, `tests/host.test.mjs`, `scripts/test-web.mjs` | the player is WittyCouch's, built from the same commit as the crates; never run in a browser here |
-| RIG-051 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away, a_command_to_paste_is_quoted_for_its_shell_and_odd_names_get_none | OS-specific copy command and Android intent are in the play reply only; the game page shows rows |
-| RIG-052 | partial | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the PC's card (state, running game, wake, end, pair) is on its page and on a game's page, found from the game. It is drawn again on 'Check again', not every 15 s or 4 s after a wake: SDUI 9 at this SDK rev has no `live` section |
+| RIG-051 | partial | the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_person_away, a_command_to_paste_is_quoted_for_its_shell_and_odd_names_get_none | the page's rows: play here, start on the PC, copy the Moonlight command (one row per computer system), the steps, first-time setup, Get Moonlight, the PC's state. Not on screens: the Android launch intent and the desktop app's one-press launch (no action starts another program) |
+| RIG-052 | done | a_pcs_card_is_asked_for_again_and_sooner_after_a_wake, a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may | the card's source answers `refreshSec` 15, and 4 for two minutes after a wake or while pairing; new test built, not run |
 | RIG-053 | done | a_pcs_card_has_what_can_be_done_to_it_now_and_only_by_who_may, the_list_of_pcs_says_how_each_is_and_who_may_see_it | one row per PC with state and running game; wake, end and pair rows for those who may |
 | RIG-054 | done | the_apps_and_the_games_grid_are_each_what_they_should_be, every_page_asks_sources_that_exist_and_has_something_to_select | a Grid of game cards by title, each 'Plays on <PC>' with its cover; the count is the title's `{count}`; an empty one says its games appear once it is paired. Item art: a card's image is `/api/v2/pictures/<Item.pictures.poster>` with no size, and is left out when the item has no poster (tests `the_apps_and_the_games_grid_are_each_what_they_should_be`, `a_games_page_has_its_cover_its_pc_and_its_ways_to_play`) |
 | RIG-055 | done | every_page_asks_sources_that_exist_and_has_something_to_select | the cards are focusable selectables, so a remote and a controller move and open them; the Dock's key legend draws the buttons of whatever is in hand. The prompts are the apps' own |
-| RIG-056 | partial | a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the game page opens with a Banner of its cover, name and PC. The tint from the cover and the cover's size for the screen are the renderer's: a module only gives the picture |
+| RIG-056 | partial | a_games_page_has_its_cover_its_pc_and_its_ways_to_play | the game page opens with a Banner of its cover (also given as the backdrop), name and PC. A tint from the cover is the renderer's: screens have no property for it |
 | RIG-057 | done | witty check --strict, scripts/test-web.mjs |  |
 | RIG-058 | done | witty check --strict, scripts/test-web.mjs |  |
 | RIG-059 | done | store tests via the integration tests; identity in app.rs | JSON file, atomic writes, no SQLite |

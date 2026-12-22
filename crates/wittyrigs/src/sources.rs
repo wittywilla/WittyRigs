@@ -4,7 +4,9 @@
 //! The data behind the Game PCs screens (screens.json), which every app draws, a television's
 //! included: the PCs a person can see, one PC and what can be done to it, the PCs found on the
 //! network, this server's own Sunshine, and the ways to play one game. The commands the rows carry
-//! call the module's routes (api.json) by operation. No row says where a PC is.
+//! call the module's routes (api.json) by operation. No row says where a PC is, except the ways to
+//! play one game: like the play route's answer, they carry the address a person's own Moonlight
+//! needs (at home, or the one set for away), and none when nothing would reach it.
 
 use crate::{
     app::App,
@@ -12,7 +14,8 @@ use crate::{
     rigs::RigView,
     settings::{Settings, Who},
     store::Rig,
-    ways::{self, Device},
+    streams::{self, PlayView},
+    ways::{self, Device, Target},
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -41,7 +44,8 @@ pub const EDIT_FORM: &str = "wittyrigs.editForm";
 /// The controls that pair a Moonlight app with a PC.
 pub const DEVICE_FORM: &str = "wittyrigs.deviceForm";
 
-/// The page of one PC.
+/// The library page of one PC (kind `library`, for libraries of kind `rig`).
+#[cfg(test)]
 pub const PAGE_RIG: &str = "wittyrigs-rig";
 /// The page that plays a game.
 pub const PAGE_PLAY: &str = "wittyrigs-play";
@@ -122,6 +126,13 @@ fn command(mut r: Row, op: &str, id: &str, confirm: &str, with: &[(&str, &str)])
     r
 }
 
+/// How soon a PC's card is asked for again, in seconds.
+const REFRESH_SEC: i64 = 15;
+/// And how soon after a wake-up signal, or while pairing.
+const REFRESH_SOON_SEC: i64 = 4;
+/// For how long after a wake-up signal it stays that soon.
+const WOKEN_FOR: std::time::Duration = std::time::Duration::from_secs(2 * 60);
+
 /// A page of rows, from where the request's cursor says.
 pub fn page(req: &SourceRequest, all: Vec<Row>) -> SourceAnswer {
     let start = req.cursor.as_deref().and_then(|c| c.parse::<usize>().ok()).unwrap_or(0).min(all.len());
@@ -181,11 +192,29 @@ fn param(req: &SourceRequest, k: &str) -> String {
 
 fn rig_row(v: &RigView) -> Row {
     let mut r = trailing(row(&v.id.to_string(), &v.name, &line(v), "devices"), state_label(&v.state));
-    r.insert("route".into(), json!(format!("/page/{PAGE_RIG}?item={}&name={}", escape(&v.library_id), escape(&v.name))));
+    r.insert("route".into(), json!(format!("/library/{}", escape(&v.library_id))));
     r
 }
 
 impl App {
+    /// When an app should ask a source again: for the PCs' cards (the list, and one PC's "what can
+    /// be done"), every 15 seconds, and every 4 for two minutes after a wake-up or while pairing.
+    pub fn refresh_sec(&self, source: &str, req: &SourceRequest) -> Option<i64> {
+        let actions = source == RIG && matches!(param(req, "part").as_str(), "" | "actions");
+        if !(source == RIGS || actions) {
+            return None;
+        }
+        let one = param(req, "rig").parse::<i64>().ok().or_else(|| self.store.by_library(&param(req, "library")).map(|r| r.id));
+        let st = self.st();
+        let soon = |id: &i64| st.last_wake.get(id).is_some_and(|t| t.elapsed() < WOKEN_FOR);
+        let woken = match one {
+            Some(id) => soon(&id),
+            None => st.last_wake.keys().any(soon),
+        };
+        let pairing = st.pairs.iter().any(|(id, p)| one.is_none_or(|o| o == *id) && p.state == "waiting");
+        Some(if woken || pairing { REFRESH_SOON_SEC } else { REFRESH_SEC })
+    }
+
     /// The rows of a source, for this person.
     pub async fn rows(&self, who: &Who, set: &Settings, h: &Hosts, source: &str, req: &SourceRequest) -> Vec<Row> {
         if !who.allowed() {
@@ -417,7 +446,7 @@ impl App {
         if let Ok(it) = h.me.get_item(&item, &witty::host::GetItemParams::default()).await
             && let Some(p) = picture(&it)
         {
-            r.insert("images".into(), json!({ "poster": p }));
+            r.insert("images".into(), json!({ "poster": p, "backdrop": p }));
         }
         vec![r]
     }
@@ -466,7 +495,7 @@ impl App {
     async fn play_rows(&self, who: &Who, set: &Settings, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
         let item = param(req, "item");
         let (mode, os) = (param(req, "mode"), param(req, "os"));
-        let dev = Device { client: if mode == "page" { "browser".into() } else { "android".into() }, os: os.clone(), away: false };
+        let dev = Device { client: if mode == "page" { "browser".into() } else { "android".into() }, os: os.clone() };
         let Ok(v) = self.play_plan(who, set, h, &item, dev).await else { return Vec::new() };
         let mut out = Vec::new();
         if !v.ready {
@@ -486,17 +515,64 @@ impl App {
                 &[],
             ));
         }
-        let first = format!(
-            "First time: open Moonlight, choose {}, and type the PIN it shows in Sunshine on that PC, or ask whoever runs this server.",
-            v.rig.name
-        );
-        out.push(row("setup", "Set up Moonlight", &first, "info"));
+        out.extend(self.moonlight_rows(who, set, h, &item, mode == "page", &v).await);
         let install = ways::install_for(&os).or_else(|| ways::install_for("windows"));
         if let Some(i) = install {
             let name = if os.is_empty() { "Get Moonlight".to_owned() } else { format!("Get {}", i.name) };
             let mut r = row("get", &name, &format!("{} ({})", i.note_or("A free program"), i.license), "download");
-            r.insert("url".into(), json!(i.url));
+            r.insert("action".into(), json!({ "type": "external", "url": i.url }));
             out.push(r);
+        }
+        // Last: how the PC is.
+        out.push(trailing(row("pc", &v.rig.name, &line(&v.rig), "devices"), state_label(&v.rig.state)));
+        out
+    }
+
+    /// Playing through Moonlight by hand: the line to paste (a computer's page), the steps, and the
+    /// first-time setup.
+    async fn moonlight_rows(&self, who: &Who, set: &Settings, h: &Hosts, item: &str, computer: bool, v: &PlayView) -> Vec<Row> {
+        let Ok((rig, app, title)) = self.game(who, h, item).await else { return Vec::new() };
+        let address = streams::address_for(&rig, set.away);
+        let mut out = Vec::new();
+        if set.away && address.is_empty() {
+            return out;
+        }
+        if computer && !address.is_empty() {
+            let t = Target {
+                rig_name: rig.name.clone(),
+                address: address.clone(),
+                port: rig.port,
+                uuid: rig.uuid.clone(),
+                app_id: app,
+                app_name: title.clone(),
+                away: set.away,
+            };
+            if let Some(args) = ways::moonlight_args(&t) {
+                for (os, name) in [("windows", "Windows"), ("mac", "Mac"), ("linux", "Linux")] {
+                    let text = ways::command_line(os, &args);
+                    let mut r = row(&format!("copy-{os}"), &format!("Copy the Moonlight command ({name})"), &text, "game");
+                    r.insert("action".into(), json!({ "type": "copy", "params": { "text": text } }));
+                    out.push(r);
+                }
+            }
+        }
+        out.push(row(
+            "steps",
+            "Open it in Moonlight yourself",
+            &format!("Open the Moonlight app, choose {}, then choose {title}.", rig.name),
+            "info",
+        ));
+        let setup = if address.is_empty() {
+            vec![format!(
+                "Open Moonlight, choose {}, and type the PIN it shows in Sunshine on that PC, or ask whoever runs this server.",
+                v.rig.name
+            )]
+        } else {
+            ways::setup_steps(&rig.name, &address, rig.port)
+        };
+        for (n, step) in setup.iter().enumerate() {
+            let title = if setup.len() == 1 { "First time".to_owned() } else { format!("First time, step {}", n + 1) };
+            out.push(row(&format!("setup-{}", n + 1), &title, step, "info"));
         }
         out
     }

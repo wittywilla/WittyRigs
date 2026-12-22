@@ -32,9 +32,6 @@ pub struct Device {
     /// windows, mac, linux, chromeos, android, androidtv, firetv, ios or tvos; empty when not known.
     #[serde(default)]
     pub os: String,
-    /// The person is away from home.
-    #[serde(default)]
-    pub away: bool,
 }
 
 impl Device {

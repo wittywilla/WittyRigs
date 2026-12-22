@@ -129,33 +129,6 @@
         "run": {
           "page": "wittyrigs-play"
         }
-      },
-      {
-        "id": "wittyrigs-ways",
-        "on": "item",
-        "label": "Ways to play",
-        "icon": "game",
-        "libraryKinds": [
-          "rig"
-        ],
-        "mediaKinds": [
-          "game"
-        ],
-        "run": {
-          "page": "wittyrigs-game"
-        }
-      },
-      {
-        "id": "wittyrigs-pc",
-        "on": "library",
-        "label": "Game PC",
-        "icon": "devices",
-        "libraryKinds": [
-          "rig"
-        ],
-        "run": {
-          "page": "wittyrigs-rig"
-        }
       }
     ]
   }

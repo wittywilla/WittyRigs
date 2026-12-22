@@ -503,11 +503,14 @@
     },
     {
       "id": "wittyrigs-rig",
-      "kind": "custom",
-      "title": "{name}",
+      "kind": "library",
+      "title": "{library}",
       "icon": "devices",
       "scope": "wittyrigs",
-      "description": "One game PC on every app: how it is, wake it, end what's running, its games as a grid of covers to play or start, and for an administrator its settings, pairing, and which of its apps are games. Opened with ?item=<its library>&name=<its name>.",
+      "match": {
+        "libraryKind": "rig"
+      },
+      "description": "The library page of a game PC, on every app: how it is, wake it, end what's running, its games as a grid of covers to play or start, and for an administrator its settings, pairing, and which of its apps are games. It takes over any library of kind rig.",
       "sections": [
         {
           "id": "actions",
@@ -521,7 +524,7 @@
           "source": {
             "type": "wittyrigs.rig",
             "part": "actions",
-            "library": "$item"
+            "library": "$library"
           }
         },
         {
@@ -545,7 +548,7 @@
                 "type": "wittyrigs.rig",
                 "part": "games",
                 "mode": "play",
-                "library": "$item"
+                "library": "$library"
               }
             }
           ],
@@ -577,7 +580,7 @@
                 "type": "wittyrigs.rig",
                 "part": "games",
                 "mode": "start",
-                "library": "$item"
+                "library": "$library"
               }
             }
           ],
@@ -604,7 +607,7 @@
           "source": {
             "type": "wittyrigs.rig",
             "part": "apps",
-            "library": "$item"
+            "library": "$library"
           },
           "when": {
             "admin": true
@@ -714,11 +717,15 @@
     },
     {
       "id": "wittyrigs-game",
-      "kind": "custom",
-      "title": "Play",
+      "kind": "detail",
+      "title": "{title}",
       "icon": "game",
       "scope": "wittyrigs",
-      "description": "A game of a game PC: its cover and name, how its PC is, and the ways to play it: in the page where a page can, starting it on the PC to pick up in Moonlight, and where to get Moonlight. Opened with ?item=<the game's item>.",
+      "match": {
+        "libraryKind": "rig",
+        "mediaKind": "game"
+      },
+      "description": "The page of a game of a game PC: its cover and name, how its PC is, and the ways to play it: in the page where a page can, the command or steps for Moonlight, starting it on the PC, and where to get Moonlight.",
       "sections": [
         {
           "id": "hero",

@@ -5,6 +5,10 @@ What changed in WittyRigs, newest first. What changed before it had a repository
 
 ## Unreleased
 
+- **A game PC's library opens its own page**, and a game's page replaces the usual one, in place of the "Game PC" and "Ways to play" menu entries.
+- **More ways to play on a game's page**: copy the Moonlight command, the steps, and first-time setup with the address to type.
+- **A PC's card keeps itself current**: every 15 seconds, and every 4 after a wake-up.
+- **Away from home is told by the server**, not by the page asking.
 - **On WittyModule `sdk/witty-0.10` 0e5b989**, with WittyCouch's crates and player at 6f97c5b.
 - **Play wakes a sleeping game PC.** Playing a game on a PC that doesn't answer sends the wake-up signal, shows "Waking the PC…" and then "Starting…", waits up to two minutes and starts the game, with Cancel. Before, it said the PC might be asleep.
 - **A dropped connection joins the game again by itself**, with a visible state, and says clearly when it gave up and offers Try again.

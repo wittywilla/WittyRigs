@@ -382,20 +382,14 @@ async fn the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_perso
     let pc = pc().await;
     let v = paired(&r, &pc).await;
     let item = r.world.lock().unwrap().items.iter().find(|i| i.title == "Space Game").unwrap().id.clone();
-    let plan = r
-        .app
-        .play_plan(&person(), &granted(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into(), away: false })
-        .await
-        .unwrap();
+    let plan =
+        r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into() }).await.unwrap();
     assert!(plan.ready);
     assert_eq!(plan.methods[0].kind, "client");
     assert!(plan.methods.iter().any(|m| m.kind == "steps"));
     // Away from home with no address set: nothing a client app could use.
-    let away = r
-        .app
-        .play_plan(&person(), &granted(), &r.admin, &item, Device { client: "desktop".into(), os: "mac".into(), away: true })
-        .await
-        .unwrap();
+    let away =
+        r.app.play_plan(&person(), &from_away(), &r.admin, &item, Device { client: "desktop".into(), os: "mac".into() }).await.unwrap();
     assert!(away.methods.iter().all(|m| m.args.is_empty() && m.text.is_empty()));
     assert!(!away.message.contains("127.0.0.1"));
     // Someone who may not see the game gets nothing.
@@ -773,6 +767,46 @@ async fn uninstalling_takes_the_data_and_the_libraries_only_when_asked() {
     assert!(!data.join("identity").exists() && !data.join(crate::store::FILE).exists());
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn a_moonlight_apps_pin_reaches_the_pc_and_sunshines_password_is_not_kept() {
+    let r = setup().await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    let b = crate::rigs::DevicePin { pin: "4321".into(), device: "Phone".into(), username: "admin".into(), password: "secret".into() };
+    pc.pending_device("Phone");
+    assert_eq!(code(r.app.device_pin(&person(), &r.admin, &v.id.to_string(), &b).await), 403);
+    r.app.device_pin(&ADMIN, &r.admin, &v.id.to_string(), &b).await.unwrap();
+    let kept = std::fs::read_to_string(r._dir.path().join("data").join("wittyrigs.json")).unwrap();
+    assert!(!kept.contains("\"secret\""), "{kept}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_games_own_picture_is_put_once_and_a_shared_one_not_at_all() {
+    let r = setup().await;
+    let pc = pc().await;
+    pc.settings().apps[0].image = Some(b"\x89PNG\r\n\x1a\nits own".to_vec());
+    let v = paired(&r, &pc).await;
+    let own = game_of(&r, v.id, "Space Game");
+    let shared = game_of(&r, v.id, "Farm Game");
+    r.app.sync_rig(&r.admin.module, v.id).await.unwrap();
+    let w = r.world.lock().unwrap();
+    assert_eq!(w.images.get(&own), Some(&1), "put once, and not again while it is the same");
+    assert_eq!(w.images.get(&shared), None, "the PC's default picture is no picture");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_pcs_card_is_asked_for_again_and_sooner_after_a_wake() {
+    let r = setup().await;
+    let pc = pc().await;
+    let v = paired(&r, &pc).await;
+    let req = SourceRequest { params: [("rig".to_owned(), json!(v.id))].into(), ..Default::default() };
+    assert_eq!(r.app.refresh_sec(sources::RIG, &req), Some(15));
+    assert_eq!(r.app.refresh_sec(sources::RIGS, &SourceRequest::default()), Some(15));
+    assert_eq!(r.app.refresh_sec(sources::PLAY, &req), None);
+    r.app.st().last_wake.insert(v.id, std::time::Instant::now());
+    assert_eq!(r.app.refresh_sec(sources::RIG, &req), Some(4));
+}
+
 // ------------------------------------------------------------------ away from home (RIG-067)
 
 #[tokio::test(flavor = "multi_thread")]
@@ -781,8 +815,8 @@ async fn away_from_home_a_person_is_given_only_the_address_set_for_that() {
     let pc = pc().await;
     let v = paired(&r, &pc).await;
     let item = game_of(&r, v.id, "Space Game");
-    let away = |os: &str| Device { client: "desktop".into(), os: os.into(), away: true };
-    let plan = r.app.play_plan(&person(), &granted(), &r.admin, &item, away("mac")).await.unwrap();
+    let away = |os: &str| Device { client: "desktop".into(), os: os.into() };
+    let plan = r.app.play_plan(&person(), &from_away(), &r.admin, &item, away("mac")).await.unwrap();
     assert!(plan.methods.iter().all(|m| m.args.is_empty() && m.text.is_empty()), "no address, so nothing to use");
     assert!(plan.message.contains("private network"), "{}", plan.message);
     // An administrator sets one; only an administrator can.
@@ -791,12 +825,12 @@ async fn away_from_home_a_person_is_given_only_the_address_set_for_that() {
     let updated = r.app.update(&ADMIN, &r.admin, &v.id.to_string(), set("10.8.0.2")).await.unwrap();
     assert_eq!(updated.remote_address.as_deref(), Some("10.8.0.2"));
     assert!(r.app.rigs(&person(), &r.admin).await[0].remote_address.is_none(), "a person is not told where it is");
-    let plan = r.app.play_plan(&person(), &granted(), &r.admin, &item, away("mac")).await.unwrap();
+    let plan = r.app.play_plan(&person(), &from_away(), &r.admin, &item, away("mac")).await.unwrap();
     let said = serde_json::to_string(&plan.methods).unwrap();
     assert!(said.contains("10.8.0.2"), "{said}");
     assert!(!plan.message.contains("private network") && !said.contains("127.0.0.1"));
     // At home that address is not used (this PC is at the loopback, which means nothing to a person).
-    let home = r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { away: false, ..away("mac") }).await.unwrap();
+    let home = r.app.play_plan(&person(), &granted(), &r.admin, &item, away("mac")).await.unwrap();
     assert!(!serde_json::to_string(&home.methods).unwrap().contains("10.8.0.2"));
     // And a blank clears it.
     let cleared = r.app.update(&ADMIN, &r.admin, &v.id.to_string(), set("")).await.unwrap();
@@ -816,7 +850,7 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
     let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIGS, &none).await;
     assert_eq!(rows.len(), 1);
     assert_eq!((&rows[0]["trailing"], &rows[0]["kind"]), (&json!("Ready"), &json!("view")));
-    assert_eq!(rows[0]["route"], format!("/page/wittyrigs-rig?item={lib}&name=Den%20PC"));
+    assert_eq!(rows[0]["route"], format!("/library/{lib}"));
     // The labels for each state.
     for (state, label) in [
         ("busy", "Playing"),
@@ -1055,10 +1089,7 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     assert_eq!(by_id(&rows, "running")["subtitle"], "Running.");
     let local = r.app.store.local_rig().expect("its PC");
     let local_id = local.id.to_string();
-    assert!(
-        rows.iter().any(|x| x["id"] == local_id && x["route"].as_str().is_some_and(|p| p.starts_with("/page/wittyrigs-rig"))),
-        "{rows:?}"
-    );
+    assert!(rows.iter().any(|x| x["id"] == local_id && x["route"].as_str().is_some_and(|p| p.starts_with("/library/"))), "{rows:?}");
     assert_eq!(r.world.lock().unwrap().libraries.len(), 1);
     // Sunshine stopped: it says so, and what to do.
     let mut pc = pc;
@@ -1230,6 +1261,11 @@ async fn the_media_plan_is_the_udp_grant_or_none() {
     }
 }
 
+/// A request from outside the server's own network, with UDP granted.
+fn from_away() -> Settings {
+    Settings { away: true, ..granted() }
+}
+
 /// The settings with UDP granted (any free port, which only a test asks for).
 fn granted() -> Settings {
     Settings { media_port: Some(0), ..Settings::default() }
@@ -1243,7 +1279,7 @@ async fn with_no_udp_grant_a_game_does_not_play_in_the_page_and_says_why() {
     let item = game_of(&r, v.id, "Space Game");
     let none = Settings::default();
     assert_eq!(none.media_port, None);
-    let web = Device { client: "browser".into(), os: "windows".into(), away: false };
+    let web = Device { client: "browser".into(), os: "windows".into() };
     // The plan: with a grant the page plays, with none that way is left out and the others stay.
     let with = r.app.play_plan(&person(), &granted(), &r.admin, &item, web.clone()).await.unwrap();
     assert_eq!(with.methods[0].kind, "client");

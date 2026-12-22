@@ -189,7 +189,7 @@ impl App {
         let (rig, app, title) = self.game(who, h, item).await?;
         let dev = dev.cleaned();
         let st = self.status(&rig).await;
-        let address = address_for(&rig, dev.away);
+        let address = address_for(&rig, set.away);
         let t = Target {
             rig_name: rig.name.clone(),
             address: address.clone(),
@@ -197,7 +197,7 @@ impl App {
             uuid: rig.uuid.clone(),
             app_id: app,
             app_name: title.clone(),
-            away: dev.away,
+            away: set.away,
         };
         let view = self.view_of(who, &rig).await;
         let mut ready = matches!(st.state.as_str(), "online" | "busy");
@@ -210,7 +210,7 @@ impl App {
             message = view.message.clone();
         }
         let setup = if !address.is_empty() && !dev.os.is_empty() { ways::setup_steps(&rig.name, &address, rig.port) } else { Vec::new() };
-        if dev.away && address.is_empty() {
+        if set.away && address.is_empty() {
             message = format!(
                 "{message} You're away from home, and Moonlight can't reach this PC from here unless you connect both to a private network first: see the guide."
             )
@@ -221,7 +221,7 @@ impl App {
         Ok(PlayView {
             rig: view,
             game: GameView { id: item.into(), title },
-            away: dev.away,
+            away: set.away,
             ready,
             message,
             methods: ways::plan(&dev, &t, in_page),
