@@ -217,7 +217,7 @@ impl App {
             .trim()
             .to_owned();
         }
-        let in_page = set.media_port.is_some() && ready && self.may_join(&rig, &st, app, who.id, who.admin);
+        let in_page = set.media_port.is_some() && ready && self.may_join(&rig, &st, app, &who.id, who.admin);
         Ok(PlayView {
             rig: view,
             game: GameView { id: item.into(), title },
@@ -238,7 +238,7 @@ impl App {
         client.start_only(app).await.map_err(|e| start_error(who.admin, &e))?;
         {
             let mut st = self.st();
-            st.starter.insert(rig.id, (who.id, app));
+            st.starter.insert(rig.id, (who.id.clone(), app));
             st.statuses.remove(&rig.id);
         }
         eprintln!("wittyrigs: a game was started on a PC (account {})", who.id);
@@ -256,13 +256,13 @@ impl App {
         }
         let q = req.clean();
         let st = self.status_now(&rig).await;
-        if !self.may_join(&rig, &st, app, who.id, who.admin) {
+        if !self.may_join(&rig, &st, app, &who.id, who.admin) {
             return Err(Fail::new(409, "Something else is running on this PC, so this can't start until it's closed."));
         }
         let s = self.start_stream(who, set, &rig, app, &title, q).await?;
         {
             let mut state = self.st();
-            state.starter.insert(rig.id, (who.id, app));
+            state.starter.insert(rig.id, (who.id.clone(), app));
             state.statuses.remove(&rig.id);
         }
         Ok(view_of(&s))
@@ -279,10 +279,10 @@ impl App {
             if others >= set.max_streams {
                 return Err(full());
             }
-            st.starting.insert(who.id);
+            st.starting.insert(who.id.clone());
         }
         // Held until the person is no longer counted as starting, so a cancel can be followed by a start.
-        let start = self.starts.begin(who.id);
+        let start = self.starts.begin(&who.id);
         let r = self.start_stream_inner(who, set, rig, app, title, q, &start).await;
         self.st().starting.remove(&who.id);
         drop(start);
@@ -353,7 +353,7 @@ impl App {
         })
         .await
         .map_err(|e| Fail::new(502, e))?;
-        let st = Arc::new(Streaming { id: sid.clone(), user: who.id, rig: rig.id, title: title.into(), client, session });
+        let st = Arc::new(Streaming { id: sid.clone(), user: who.id.clone(), rig: rig.id, title: title.into(), client, session });
         self.st().sessions.insert(sid.clone(), st.clone());
         if st.session.ended() {
             // Before it was listed, so nothing else would take it off.
@@ -366,12 +366,12 @@ impl App {
 
     /// What this person's game is waiting for, if one is on its way.
     pub fn start_progress(&self, who: &Who) -> Value {
-        self.starts.phase(who.id).map_or_else(|| json!({}), |p| json!({ "phase": p }))
+        self.starts.phase(&who.id).map_or_else(|| json!({}), |p| json!({ "phase": p }))
     }
 
     /// Gives up the game that is on its way.
     pub async fn start_cancel(&self, who: &Who) -> Value {
-        json!({ "ok": true, "cancelled": self.starts.cancel(who.id).await })
+        json!({ "ok": true, "cancelled": self.starts.cancel(&who.id).await })
     }
 
     /// A stream of this person's. Someone else's has "ended".

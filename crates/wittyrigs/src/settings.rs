@@ -69,8 +69,8 @@ impl Settings {
 /// Who is asking.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Who {
-    /// The person's id; 0 or less is nobody.
-    pub id: i64,
+    /// The person's id, any text the server gives them; empty is nobody.
+    pub id: String,
     /// An administrator.
     pub admin: bool,
     /// Parental features turned off for this profile.
@@ -80,11 +80,11 @@ pub struct Who {
 impl Who {
     /// Who a host call says is asking.
     pub fn of(p: &Person) -> Self {
-        Self { id: p.id, admin: p.admin, limits: p.limits.clone() }
+        Self { id: p.id.clone(), admin: p.admin, limits: p.limits.clone() }
     }
 
     /// Whether this profile may use games: somebody signed in whom nobody has kept from them.
     pub fn allowed(&self) -> bool {
-        self.id > 0 && (self.admin || !self.limits.iter().any(|l| l == "games"))
+        !self.id.is_empty() && (self.admin || !self.limits.iter().any(|l| l == "games"))
     }
 }

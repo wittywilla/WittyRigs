@@ -152,7 +152,7 @@ impl App {
     pub async fn rig_for(&self, who: &Who, h: &Hosts, id: &str) -> Res<Rig> {
         let id: i64 = id.parse().ok().filter(|n| *n > 0).ok_or_else(|| Fail::new(400, "bad id"))?;
         let rig = self.store.get(id).ok_or_else(|| Fail::new(404, "not found"))?;
-        if !who.id.is_positive() || !self.visible(who, h, &rig).await {
+        if who.id.is_empty() || !self.visible(who, h, &rig).await {
             return Err(Fail::new(404, "not found"));
         }
         Ok(rig)
@@ -160,7 +160,7 @@ impl App {
 
     /// Whether a person may see a PC: an administrator always, anyone else when they can see a game of it.
     pub async fn visible(&self, who: &Who, h: &Hosts, rig: &Rig) -> bool {
-        who.id > 0 && (who.admin || library::can_see(&h.me, &rig.library).await)
+        !who.id.is_empty() && (who.admin || library::can_see(&h.me, &rig.library).await)
     }
 
     /// A PC as this person is told of it.
@@ -168,7 +168,7 @@ impl App {
         let st = self.status(rig).await;
         // The hardware address may just have been learned.
         let rig = self.store.get(rig.id).unwrap_or_else(|| rig.clone());
-        let can_quit = st.state == "busy" && (who.admin || self.started_by(rig.id, who.id, st.current_app));
+        let can_quit = st.state == "busy" && (who.admin || self.started_by(rig.id, &who.id, st.current_app));
         let mut v = RigView {
             id: rig.id,
             library_id: rig.library.clone(),
@@ -601,7 +601,7 @@ impl App {
         if !who.admin {
             // As it is now: the game they started may have ended, and another may be running.
             let st = self.status_now(&rig).await;
-            if !self.started_by(rig.id, who.id, st.current_app) {
+            if !self.started_by(rig.id, &who.id, st.current_app) {
                 return Err(Fail::new(403, "Only whoever started it, or an admin, can end what's running on this PC."));
             }
         }

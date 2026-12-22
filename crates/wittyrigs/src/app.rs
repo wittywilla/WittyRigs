@@ -117,7 +117,7 @@ pub struct Streaming {
     /// Its id.
     pub id: String,
     /// Whose it is.
-    pub user: i64,
+    pub user: String,
     /// Which PC.
     pub rig: i64,
     /// Its name.
@@ -135,10 +135,10 @@ pub(crate) struct State {
     pub last_sync: HashMap<i64, Instant>,
     pub last_wake: HashMap<i64, Instant>,
     /// Which person last started which game on a PC through this server.
-    pub starter: HashMap<i64, (i64, i64)>,
+    pub starter: HashMap<i64, (String, i64)>,
     pub syncing: HashMap<i64, Arc<tokio::sync::Mutex<()>>>,
     pub finding: bool,
-    pub starting: HashSet<i64>,
+    pub starting: HashSet<String>,
     pub sessions: HashMap<String, Arc<Streaming>>,
 }
 
@@ -273,7 +273,7 @@ impl App {
 
     /// Whether this person may join what is running: nothing is, it is the game they started, or
     /// they are an administrator and it is that game.
-    pub fn may_join(&self, rig: &Rig, st: &RigState, app: i64, user: i64, admin: bool) -> bool {
+    pub fn may_join(&self, rig: &Rig, st: &RigState, app: i64, user: &str, admin: bool) -> bool {
         if st.current_app == 0 {
             return true;
         }
@@ -284,8 +284,8 @@ impl App {
     }
 
     /// Whether this person started this game on this PC from here.
-    pub fn started_by(&self, rig: i64, user: i64, app: i64) -> bool {
-        self.st().starter.get(&rig).is_some_and(|&(u, a)| u != 0 && u == user && a == app)
+    pub fn started_by(&self, rig: i64, user: &str, app: i64) -> bool {
+        self.st().starter.get(&rig).is_some_and(|(u, a)| !u.is_empty() && u == user && *a == app)
     }
 
     /// Ends every stream and pairing: the server is going away. Games on the PCs carry on.
@@ -322,7 +322,7 @@ impl App {
     }
 
     /// Ends one person's streams: the account went.
-    pub fn end_streams_of(&self, user: i64) {
+    pub fn end_streams_of(&self, user: &str) {
         let streams: Vec<_> = self.st().sessions.values().filter(|s| s.user == user).cloned().collect();
         for s in streams {
             s.session.close();
@@ -331,7 +331,7 @@ impl App {
 
     /// The host's `user.deleted` event, which names the account (`user`): its streams end.
     pub fn account_deleted(&self, e: &Event) {
-        if let Some(user) = e.data.get("user").and_then(serde_json::Value::as_i64).filter(|u| *u > 0) {
+        if let Some(user) = e.data.get("user").and_then(serde_json::Value::as_str).filter(|u| !u.is_empty()) {
             self.end_streams_of(user);
         }
     }

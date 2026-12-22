@@ -133,7 +133,7 @@ pub fn page(req: &SourceRequest, all: Vec<Row>) -> SourceAnswer {
     let total = all.len();
     let items: Vec<Row> = all.into_iter().skip(start).take(take).collect();
     let end = start + items.len();
-    SourceAnswer { next: (end < total).then(|| end.to_string()), items, total: Some(i64::try_from(total).unwrap_or(i64::MAX)) }
+    SourceAnswer { next: (end < total).then(|| end.to_string()), items, total: Some(i64::try_from(total).unwrap_or(i64::MAX)), ..Default::default() }
 }
 
 fn escape(s: &str) -> String {

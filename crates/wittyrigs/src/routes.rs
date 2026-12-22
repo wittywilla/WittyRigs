@@ -84,7 +84,7 @@ pub fn hosts_of(cx: &Cx) -> Hosts {
 pub(crate) async fn gate(cx: &Cx) -> Res<(Arc<App>, Who, Hosts)> {
     let who = cx.person().map(Who::of).ok_or_else(|| Fail::new(401, "Sign in first."))?;
     let a = app()?;
-    if who.id <= 0 || !who.allowed() {
+    if !who.allowed() {
         return Err(Fail::new(403, "Games aren't turned on for this account."));
     }
     let h = hosts_of(cx);

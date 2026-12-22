@@ -240,9 +240,9 @@ async fn setup_with(tuning: Tuning) -> Rig {
     Rig { app, world, stream, admin: mk("admin"), kid: mk("kid"), _dir: dir }
 }
 
-const ADMIN: Who = Who { id: 1, admin: true, limits: Vec::new() };
+static ADMIN: std::sync::LazyLock<Who> = std::sync::LazyLock::new(|| Who { id: "1".into(), admin: true, limits: Vec::new() });
 fn person() -> Who {
-    Who { id: 2, admin: false, limits: Vec::new() }
+    Who { id: "2".into(), admin: false, limits: Vec::new() }
 }
 
 async fn pc() -> Sunshine {
@@ -403,7 +403,7 @@ async fn the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_perso
     // Starting it on the PC records who started it, who may then end it.
     r.app.start_on_pc(&person(), &r.admin, &item).await.unwrap();
     assert_eq!(pc.running(), 1);
-    let other = Who { id: 3, admin: false, limits: Vec::new() };
+    let other = Who { id: "3".into(), admin: false, limits: Vec::new() };
     assert_eq!(r.app.quit(&other, &r.admin, &v.id.to_string()).await.unwrap_err().status, 403);
     r.app.quit(&person(), &r.admin, &v.id.to_string()).await.unwrap();
     assert_eq!(pc.running(), 0);
@@ -552,7 +552,7 @@ async fn a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end() {
     // The size and rate are what the PC said it sends.
     until("the picture's size", || r.app.session(&person(), &st.id).is_ok_and(|s| s.width == 3840 && s.fps == 120)).await;
     // Nobody else reaches it.
-    let other = Who { id: 3, admin: false, limits: Vec::new() };
+    let other = Who { id: "3".into(), admin: false, limits: Vec::new() };
     for res in [
         r.app.session(&other, &st.id).map(drop),
         r.app.webrtc(&other, &st.id, "x").await.map(drop),
@@ -676,7 +676,7 @@ async fn streams_are_kept_to_the_limit_and_to_a_pc_that_trusts_this_server() {
     let on_a = game_of(&r, a.id, "Space Game");
     let on_b = game_of(&r, b.id, "Space Game");
     r.app.stream(&person(), &set, &r.admin, &on_a, PlayRequest::default()).await.unwrap();
-    let other = Who { id: 3, admin: false, limits: Vec::new() };
+    let other = Who { id: "3".into(), admin: false, limits: Vec::new() };
     assert_eq!(code(r.app.stream(&other, &set, &r.admin, &on_b, PlayRequest::default()).await.map(drop)), 503, "past the limit");
     // The same person replaces their own, so the limit is not theirs to hit.
     r.app.stream(&person(), &set, &r.admin, &on_a, PlayRequest::default()).await.unwrap();
@@ -706,15 +706,15 @@ async fn an_account_that_is_deleted_loses_its_streams_and_only_its_own() {
     let b = paired(&r, &pc2).await;
     let set = granted();
     let mine = r.app.stream(&person(), &set, &r.admin, &game_of(&r, a.id, "Space Game"), PlayRequest::default()).await.unwrap();
-    let other = Who { id: 3, admin: false, limits: Vec::new() };
+    let other = Who { id: "3".into(), admin: false, limits: Vec::new() };
     let theirs = r.app.stream(&other, &set, &r.admin, &game_of(&r, b.id, "Space Game"), PlayRequest::default()).await.unwrap();
     // An event that names no account, or nobody, ends nothing.
-    for data in [json!({}), json!({ "user": 0 }), json!({ "user": "2" }), json!(null)] {
+    for data in [json!({}), json!({ "user": "" }), json!({ "user": 2 }), json!(null)] {
         r.app.account_deleted(&event("user.deleted", data));
     }
     assert!(r.app.session(&person(), &mine.id).is_ok() && r.app.session(&other, &theirs.id).is_ok());
     // The host's own event, for account 2.
-    r.app.account_deleted(&event("user.deleted", json!({ "user": 2 })));
+    r.app.account_deleted(&event("user.deleted", json!({ "user": "2" })));
     until("the stream to end", || r.app.session(&person(), &mine.id).is_err()).await;
     assert!(r.app.session(&other, &theirs.id).is_ok(), "someone else's stream went");
 }
@@ -832,7 +832,7 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
     assert_eq!(rows_subtitle(&r, v.id, "busy", Some("Space Game")).await, "Space Game is running.");
     // Someone who may see none of its games, or may not use games, sees nothing of it.
     assert!(r.app.rows(&person(), &granted(), &r.kid, sources::RIGS, &none).await.is_empty());
-    let barred = Who { id: 2, admin: false, limits: vec!["games".into()] };
+    let barred = Who { id: "2".into(), admin: false, limits: vec!["games".into()] };
     assert!(r.app.rows(&barred, &granted(), &r.admin, sources::RIGS, &none).await.is_empty());
     assert_eq!(r.app.rows(&person(), &granted(), &r.admin, sources::RIGS, &none).await.len(), 1);
     // A page of them from where the cursor says, with its total.
@@ -1302,6 +1302,7 @@ fn a_persons_own_play_settings_are_read_and_held_to_their_limits() {
     let host = |person: &[(&str, serde_json::Value)]| witty::host::Settings {
         values: Default::default(),
         person: person.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect(),
+        ..Default::default()
     };
     assert_eq!(Settings::from_host(&host(&[])).chosen, P::default(), "nothing chosen: the device's own defaults hold");
     let mine =
