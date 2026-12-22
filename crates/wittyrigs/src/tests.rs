@@ -384,7 +384,7 @@ async fn the_ways_to_play_follow_the_device_and_never_leak_an_address_to_a_perso
     let item = r.world.lock().unwrap().items.iter().find(|i| i.title == "Space Game").unwrap().id.clone();
     let plan =
         r.app.play_plan(&person(), &granted(), &r.admin, &item, Device { client: "browser".into(), os: "windows".into() }).await.unwrap();
-    assert!(plan.ready);
+    assert!(plan.ready && plan.may_join);
     assert_eq!(plan.methods[0].kind, "client");
     assert!(plan.methods.iter().any(|m| m.kind == "steps"));
     // Away from home with no address set: nothing a client app could use.
@@ -554,6 +554,9 @@ async fn a_stream_starts_as_asked_and_is_its_persons_own_to_see_and_end() {
     ] {
         assert_eq!(code(res), 404, "by another account");
     }
+    // A player asks first: another person may not join what this one plays.
+    r.app.forget_status(v.id);
+    assert!(!r.app.play_plan(&other, &set, &r.admin, &space, Device::default()).await.unwrap().may_join);
     // A bad offer, and one that is too big.
     assert_eq!(code(r.app.webrtc(&person(), &st.id, "not an offer").await), 502);
     assert_eq!(code(r.app.webrtc(&person(), &st.id, &"x".repeat(300 << 10)).await), 400);

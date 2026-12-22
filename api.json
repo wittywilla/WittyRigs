@@ -1539,6 +1539,10 @@
           "ready": {
             "type": "boolean"
           },
+          "mayJoin": {
+            "type": "boolean",
+            "description": "This person may play it in the page as things stand. A player shows itself only when true."
+          },
           "message": {
             "type": "string"
           },

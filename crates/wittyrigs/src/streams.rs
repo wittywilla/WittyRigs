@@ -41,6 +41,10 @@ pub struct PlayView {
     pub away: bool,
     /// The PC can start it now.
     pub ready: bool,
+    /// This person may play it in the page as things stand: nothing else is running on the PC, or
+    /// what is running is theirs to join. A player asks this before it shows itself.
+    #[serde(rename = "mayJoin")]
+    pub may_join: bool,
     /// Why not, or what to know.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub message: String,
@@ -217,12 +221,14 @@ impl App {
             .trim()
             .to_owned();
         }
-        let in_page = set.media_port.is_some() && ready && self.may_join(&rig, &st, app, &who.id, who.admin);
+        let may_join = self.may_join(&rig, &st, app, &who.id, who.admin);
+        let in_page = set.media_port.is_some() && ready && may_join;
         Ok(PlayView {
             rig: view,
             game: GameView { id: item.into(), title },
             away: set.away,
             ready,
+            may_join,
             message,
             methods: ways::plan(&dev, &t, in_page),
             install: ways::install_for(&dev.os),

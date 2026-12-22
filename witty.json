@@ -64,13 +64,6 @@
   },
   "routes": "api.json",
   "settings": "settings.json",
-  "settingsPages": [
-    {
-      "id": "wittyrigs",
-      "title": "WittyRigs",
-      "keywords": ["game", "stream", "library", "pairing"]
-    }
-  ],
   "ui": {
     "documents": [
       "screens.json"
@@ -121,6 +114,25 @@
     ]
   },
   "extends": {
+    "players": [
+      {
+        "view": "play",
+        "mediaKinds": [
+          "game"
+        ]
+      }
+    ],
+    "menus": [
+      {
+        "id": "wittyrigs",
+        "menu": "account",
+        "label": "Shared game PCs",
+        "icon": "devices",
+        "run": {
+          "page": "wittyrigs"
+        }
+      }
+    ],
     "actions": [
       {
         "id": "wittyrigs-play",
