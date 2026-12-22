@@ -2537,7 +2537,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "witty"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyModule?rev=0e5b98973d39264dadd712ccb4076dd34146b590#0e5b98973d39264dadd712ccb4076dd34146b590"
+source = "git+https://github.com/wittywilla/WittyModule?rev=86125d3c35e99d0511fd0cd207973772d66d908d#86125d3c35e99d0511fd0cd207973772d66d908d"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2557,7 +2557,7 @@ dependencies = [
 [[package]]
 name = "witty-api"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyModule?rev=0e5b98973d39264dadd712ccb4076dd34146b590#0e5b98973d39264dadd712ccb4076dd34146b590"
+source = "git+https://github.com/wittywilla/WittyModule?rev=86125d3c35e99d0511fd0cd207973772d66d908d#86125d3c35e99d0511fd0cd207973772d66d908d"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2575,7 +2575,7 @@ dependencies = [
 [[package]]
 name = "witty-screens"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyModule?rev=0e5b98973d39264dadd712ccb4076dd34146b590#0e5b98973d39264dadd712ccb4076dd34146b590"
+source = "git+https://github.com/wittywilla/WittyModule?rev=86125d3c35e99d0511fd0cd207973772d66d908d#86125d3c35e99d0511fd0cd207973772d66d908d"
 dependencies = [
  "flate2",
  "jiff",
@@ -2590,7 +2590,7 @@ dependencies = [
 [[package]]
 name = "wittycouch"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=6f97c5b21e0e0e2fccc04978fa173612fc7a301a#6f97c5b21e0e0e2fccc04978fa173612fc7a301a"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=ccc5db62ab4ccc505d13f9c9e4aaf2c4d5855c02#ccc5db62ab4ccc505d13f9c9e4aaf2c4d5855c02"
 dependencies = [
  "bytes",
  "futures-util",
@@ -2609,7 +2609,7 @@ dependencies = [
 [[package]]
 name = "wittycouch-gamestream"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=6f97c5b21e0e0e2fccc04978fa173612fc7a301a#6f97c5b21e0e0e2fccc04978fa173612fc7a301a"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=ccc5db62ab4ccc505d13f9c9e4aaf2c4d5855c02#ccc5db62ab4ccc505d13f9c9e4aaf2c4d5855c02"
 dependencies = [
  "aes 0.8.4",
  "httparse",

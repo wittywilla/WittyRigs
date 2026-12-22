@@ -73,6 +73,13 @@ GNU Affero General Public License v3.0 (or later): see [LICENSE](LICENSE) and [N
 
 `witty bump` raises the version everywhere it is written. The Release workflow (`.github/workflows/release.yml`, written by `witty workflows`) builds the program for every system, signs the checksum list and publishes a release. Nothing is tagged or published without an explicit go-ahead.
 
+<!-- witty -->
+## Releases
+
+A `v<version>` tag that matches `witty.json` builds the packages, signs them and publishes a release
+(`.github/workflows/release.yml`). The *withdraw* workflow on the *Actions* tab takes a version back.
+<!-- /witty -->
+
 ## Legal
 
 WittyRigs is an independent open-source project. It isn't associated with, sponsored by or endorsed by

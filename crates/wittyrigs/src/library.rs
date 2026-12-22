@@ -53,13 +53,14 @@ pub fn entries_for(rig: &Rig, apps: &[AppRec]) -> Vec<LibraryEntry> {
             title: a.title.chars().take(500).collect(),
             tags: vec![tag.clone()],
             fields: fields_of(rig.id, a.id),
+            rating: None,
         })
         .collect()
 }
 
 /// Makes a library for a PC.
 pub async fn create(host: &HostClient, name: &str) -> Res<String> {
-    Ok(host.create_library(&LibraryNew { name: name.into(), kind: KIND.into() }).await?.id)
+    Ok(host.create_library(&LibraryNew { name: name.into(), kind: KIND.into(), folder: None }).await?.id)
 }
 
 /// Renames a PC's library.
