@@ -10,7 +10,7 @@
   "statusNote": "Early alpha: moved from Go to Rust for 0.10.0, so expect rough edges. Each PC is a library of the server.",
   "api": "7",
   "server": ">=0.10.0-alpha",
-  "summary": "Gaming PCs running Sunshine, as games libraries of your server.",
+  "summary": "Gaming PCs that stream their games, as games libraries of your server.",
   "description": "docs/description.md",
   "categories": [
     "games"

@@ -1,6 +1,6 @@
 [package]
 name = "wittyrigs"
-description = "WittyRigs, a module for WittyMediaServer: game PCs running Sunshine as games libraries, and this server's own Sunshine"
+description = "WittyRigs, a module for WittyMediaServer: game PCs that stream their games as games libraries"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
