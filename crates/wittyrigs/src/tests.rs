@@ -825,7 +825,7 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
         ("not-paired", "Not paired"),
         ("error", "Needs a look"),
     ] {
-        seed(&r, v.id, state, Some("Space Game").filter(|_| state == "busy"));
+        seed(&r, v.id, state, (state == "busy").then_some("Space Game"));
         let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIGS, &none).await;
         assert_eq!(rows[0]["trailing"], label, "{state}");
     }

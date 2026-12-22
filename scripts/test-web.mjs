@@ -83,7 +83,7 @@ test('the pages reach nothing but the bridge', () => {
 
 test('the player is the one WittyCouch has, from the commit the crates are built from', () => {
   // The same commit of WittyCouch twice: the crates (Cargo.toml) and the player (package.json and its lock).
-  const cargo = [...read('Cargo.toml').matchAll(/WittyCouch", rev = "([0-9a-f]{40})"/g)].map((m) => m[1])
+  const cargo = [...read('crates/wittyrigs/Cargo.toml').matchAll(/WittyCouch", rev = "([0-9a-f]{40})"/g)].map((m) => m[1])
   assert.ok(cargo.length >= 2 && new Set(cargo).size === 1, 'the crates are one commit')
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.dependencies['@wittywilla/wittycouch'], `git+https://github.com/wittywilla/WittyCouch.git#${cargo[0]}`)
