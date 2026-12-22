@@ -19,7 +19,7 @@ tokio = { version = "1", features = ["macros", "rt", "sync", "time", "net", "io-
 witty = { git = "https://github.com/wittywilla/WittyModule", rev = "1a48f7a96185fcec5dd194e1b4852981763abf12" }
 wittycouch = { git = "https://github.com/wittywilla/WittyCouch", rev = "02227e3c6f6118d0fe3f77aab9ce0a36680c6e19" }
 wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "02227e3c6f6118d0fe3f77aab9ce0a36680c6e19" }
-wittycouch-host = { git = "https://github.com/wittywilla/WittyCouchHost", rev = "35baf611c2bc20ef68300915d01a90b9b5f3fa33" }
+wittycouch-host = { git = "https://github.com/wittywilla/WittyCouchHost", rev = "3e51c56048e25f46ddcfee55a32763b35b591097" }
 
 [dev-dependencies]
 axum = "0.8"
