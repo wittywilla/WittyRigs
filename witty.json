@@ -64,6 +64,13 @@
   },
   "routes": "api.json",
   "settings": "settings.json",
+  "settingsPages": [
+    {
+      "id": "wittyrigs",
+      "title": "WittyRigs",
+      "keywords": ["game", "stream", "library", "pairing"]
+    }
+  ],
   "ui": {
     "documents": [
       "screens.json"
