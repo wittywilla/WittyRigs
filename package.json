@@ -17,7 +17,7 @@
   "private": true,
   "dependencies": {
     "@wittywilla/wittycouch": "git+https://github.com/wittywilla/WittyCouch.git#6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
