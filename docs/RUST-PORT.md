@@ -18,7 +18,7 @@ Every Go file, `module.json`, `integration.json` and `sdui.json` are gone. The m
 - The request context says nothing about being away from home or which address reached the server, so `away` is a body flag on `POST /games/{id}/play`.
 - `match.libraryKind` accepts only built-in kinds, so a held `rig` library cannot take over its own library page.
 - Sources have no per-device information, so the game page takes `mode` and `os` as source parameters, and the PC page has one games grid for pages that play and one for the rest, each shown by `when.platform`.
-- SDUI 9 at this SDK rev has no `live` section (a card drawn again by itself), no `showIf` (the internet switch is always shown) and no way for a form to send an empty control as "clear": the commands say what an empty one means.
+- SDUI 9 at this SDK rev has no `live` section (a card drawn again by itself), a `showIf` that hides a control only by another control's value (so the internet switch, which depends on the address typed, is always shown) and no way for a form to send an empty control as "clear": the commands say what an empty one means.
 
 ## WittyCouch change
 

@@ -5,6 +5,7 @@ What changed in WittyRigs, newest first. What changed before it had a repository
 
 ## Unreleased
 
+- **On WittyModule `sdk/witty-0.10` 0e5b989**, with WittyCouch's crates and player at 6f97c5b.
 - **Play wakes a sleeping game PC.** Playing a game on a PC that doesn't answer sends the wake-up signal, shows "Waking the PC…" and then "Starting…", waits up to two minutes and starts the game, with Cancel. Before, it said the PC might be asleep.
 - **A dropped connection joins the game again by itself**, with a visible state, and says clearly when it gave up and offers Try again.
 - **Connection stats and automatic quality.** The game menu shows the picture size, frames a second, bitrate, round trip and packets lost; when the connection is poor for a while the bitrate and then the size step down, and back up when it is steady, never above what the person chose.
