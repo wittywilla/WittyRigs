@@ -1,0 +1,975 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/sdui/9/module-ui.json",
+  "sdui": 9,
+  "module": "wittyrigs",
+  "theme": {
+    "label": "Game PCs",
+    "tokens": {
+      "accent": "#7F46B8"
+    }
+  },
+  "sources": [
+    {
+      "type": "wittyrigs.rigs",
+      "label": "Game PCs",
+      "description": "The gaming PCs running a game-streaming host this profile can see (those with a game it may play), each with how it's doing, opening its own page.",
+      "icon": "devices",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "Game PCs"
+    },
+    {
+      "type": "wittyrigs.rig",
+      "label": "A game PC",
+      "description": "One game PC: with part actions, what can be done to it now (wake it, end what's running, and for an administrator its settings pages and pairing, with the PIN to type into Sunshine); games, its games this profile may play, by title; apps, for an administrator, everything it offers, each shown in its library or not. Found by rig (its number), library or game.",
+      "icon": "devices",
+      "yields": [
+        "view",
+        "game"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "params": [
+        {
+          "name": "rig",
+          "type": "ref",
+          "label": "Game PC",
+          "help": "Its number, $item on its page.",
+          "required": false
+        },
+        {
+          "name": "library",
+          "type": "ref",
+          "label": "Library",
+          "help": "The PC's library, $library on its page.",
+          "required": false
+        },
+        {
+          "name": "game",
+          "type": "ref",
+          "label": "Game",
+          "help": "One of the PC's games, its item, $item on a game's page: the PC it plays on.",
+          "required": false
+        },
+        {
+          "name": "part",
+          "type": "enum",
+          "label": "Which rows",
+          "default": "actions",
+          "options": [
+            {
+              "value": "actions",
+              "label": "What can be done"
+            },
+            {
+              "value": "games",
+              "label": "Its games"
+            },
+            {
+              "value": "apps",
+              "label": "Its apps (administrators)"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "label": "Games open",
+          "default": "play",
+          "options": [
+            {
+              "value": "play",
+              "label": "The player"
+            },
+            {
+              "value": "start",
+              "label": "Starts it on the PC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wittyrigs.found",
+      "label": "PCs on the network",
+      "description": "For an administrator: the PCs on this server's network that answer as game-streaming hosts, each to add with one press. Nothing for anyone else.",
+      "icon": "search",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "On your network"
+    },
+    {
+      "type": "wittyrigs.local",
+      "label": "This server's game-streaming host",
+      "description": "For an administrator: whether a game-streaming host is installed and running on this server, and a row to offer its games or stop. Nothing for anyone else.",
+      "icon": "settings",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "This server's game-streaming host"
+    },
+    {
+      "type": "wittyrigs.play",
+      "label": "Ways to play a game",
+      "description": "What a device can do to play one game of a PC: play in the page, start it on the PC, and where to get Moonlight.",
+      "icon": "game",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "params": [
+        {
+          "name": "item",
+          "type": "ref",
+          "label": "Game",
+          "help": "The game's item, $item on its page.",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "label": "Device",
+          "default": "client",
+          "options": [
+            {
+              "value": "page",
+              "label": "A browser or desktop app"
+            },
+            {
+              "value": "client",
+              "label": "A phone, tablet or TV"
+            }
+          ]
+        },
+        {
+          "name": "os",
+          "type": "string",
+          "label": "System"
+        }
+      ]
+    },
+    {
+      "type": "wittyrigs.game",
+      "label": "A game of a PC",
+      "description": "The game a page is opened for: its cover, its name, the PC it plays on and how that PC is, opening the player.",
+      "icon": "game",
+      "yields": [
+        "game"
+      ],
+      "cardStyle": "poster",
+      "paged": false,
+      "title": "A game",
+      "params": [
+        {
+          "name": "item",
+          "type": "ref",
+          "label": "Game",
+          "help": "The game's item, $item on its page.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "type": "wittyrigs.addForm",
+      "label": "Add a PC: its controls",
+      "description": "For an administrator: the controls that add a PC by its address (the address, a name, and the say-so for an address on the internet). Nothing for anyone else.",
+      "icon": "plus",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "A PC"
+    },
+    {
+      "type": "wittyrigs.editForm",
+      "label": "Change a PC: its controls",
+      "description": "For an administrator: the controls that change a PC's name, address, address away from home and hardware address, filled in with what they are now. Nothing for anyone else.",
+      "icon": "settings",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "A PC",
+      "params": [
+        {
+          "name": "rig",
+          "type": "ref",
+          "label": "Game PC",
+          "help": "Its number, $item on its page.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "type": "wittyrigs.deviceForm",
+      "label": "Pair a streaming app: its controls",
+      "description": "For an administrator: the controls that pair a streaming app with a PC through the host's own login (the PIN the app shows, a name for the device, the host's user name and password). Nothing for anyone else.",
+      "icon": "plug",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "A streaming app",
+      "params": [
+        {
+          "name": "rig",
+          "type": "ref",
+          "label": "Game PC",
+          "help": "Its number, $item on its page.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "op": "wittyrigs:rig.add",
+      "label": "Add",
+      "description": "Administrators: adds a PC found on the network (item: its address and port), which has to answer as a game-streaming host."
+    },
+    {
+      "op": "wittyrigs:rig.wake",
+      "label": "Wake it",
+      "description": "Sends a game PC (item: its number) the wake-up signal, for anyone who can see it."
+    },
+    {
+      "op": "wittyrigs:rig.quit",
+      "label": "End the game",
+      "description": "Ends what's running on a game PC (item: its number): an administrator, or whoever started it from here."
+    },
+    {
+      "op": "wittyrigs:rig.pair",
+      "label": "Pair",
+      "description": "Administrators: starts pairing with a game PC (item: its number); the PIN to type into Sunshine on that PC is shown on its page."
+    },
+    {
+      "op": "wittyrigs:rig.pairCancel",
+      "label": "Stop pairing",
+      "description": "Administrators: stops waiting for a PIN from a game PC (item: its number)."
+    },
+    {
+      "op": "wittyrigs:rig.sync",
+      "label": "Read its games again",
+      "description": "Administrators: reads a game PC's games again (item: its number)."
+    },
+    {
+      "op": "wittyrigs:rig.remove",
+      "label": "Remove",
+      "description": "Administrators: forgets a game PC (item: its number), its library and its games."
+    },
+    {
+      "op": "wittyrigs:app.show",
+      "label": "Show it",
+      "description": "Administrators: puts one of a game PC's apps (item: the PC's number; params.app: the app's) in its library.",
+      "params": [
+        {
+          "name": "app",
+          "type": "int",
+          "label": "App",
+          "required": true
+        }
+      ]
+    },
+    {
+      "op": "wittyrigs:app.hide",
+      "label": "Hide it",
+      "description": "Administrators: takes one of a game PC's apps (item: the PC's number; params.app: the app's) out of its library.",
+      "params": [
+        {
+          "name": "app",
+          "type": "int",
+          "label": "App",
+          "required": true
+        }
+      ]
+    },
+    {
+      "op": "wittyrigs:game.start",
+      "label": "Start it on the PC",
+      "description": "Starts a game on its PC (item: the game's ID), to pick up in a streaming app with Resume."
+    },
+    {
+      "op": "wittyrigs:local.on",
+      "label": "Offer this server's games",
+      "description": "Administrators: offers the game-streaming host on this server as a game PC."
+    },
+    {
+      "op": "wittyrigs:local.off",
+      "label": "Stop offering them",
+      "description": "Administrators: stops offering the game-streaming host on this server, and takes its library away."
+    },
+    {
+      "op": "wittyrigs:rig.new",
+      "label": "Add the PC",
+      "description": "Administrators: adds a PC by the address typed (params.address, name, confirmPublic for one on the internet); it has to answer as a game-streaming host.",
+      "params": [
+        {
+          "name": "address",
+          "type": "string",
+          "label": "Address",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "label": "Name"
+        },
+        {
+          "name": "confirmPublic",
+          "type": "bool",
+          "label": "It's on the internet"
+        }
+      ]
+    },
+    {
+      "op": "wittyrigs:rig.update",
+      "label": "Save",
+      "description": "Administrators: changes a game PC (item: its number): its name, address, address away from home and hardware address. An empty address or hardware address stays as it is; an empty away address clears it.",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "label": "Name"
+        },
+        {
+          "name": "address",
+          "type": "string",
+          "label": "Address"
+        },
+        {
+          "name": "remoteAddress",
+          "type": "string",
+          "label": "Address away from home"
+        },
+        {
+          "name": "mac",
+          "type": "string",
+          "label": "Hardware address"
+        },
+        {
+          "name": "confirmPublic",
+          "type": "bool",
+          "label": "It's on the internet"
+        }
+      ]
+    },
+    {
+      "op": "wittyrigs:rig.device",
+      "label": "Pair the app",
+      "description": "Administrators: pairs a streaming app with a game PC (item: its number) through the host's own login, which is used once and never kept.",
+      "params": [
+        {
+          "name": "pin",
+          "type": "string",
+          "label": "PIN",
+          "required": true
+        },
+        {
+          "name": "device",
+          "type": "string",
+          "label": "Device"
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "label": "Host user name",
+          "required": true
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "label": "Host password",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "id": "wittyrigs",
+      "label": "Game PCs",
+      "icon": "devices",
+      "type": "page",
+      "page": "wittyrigs",
+      "placement": {
+        "desktop": "more",
+        "phone": "more",
+        "tablet": "more",
+        "tv": "more",
+        "web": "more"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "wittyrigs",
+      "kind": "custom",
+      "title": "Game PCs",
+      "icon": "devices",
+      "scope": "wittyrigs",
+      "description": "Game PCs on every app: the gaming PCs this profile can see, and for an administrator the PCs on the network to add, adding one by its address, and this server's own game-streaming host.",
+      "sections": [
+        {
+          "id": "rigs",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "No game PCs here yet. An administrator adds a gaming PC running a game-streaming host; its games become a library.",
+            "focusable": true,
+            "title": "Game PCs"
+          },
+          "source": {
+            "type": "wittyrigs.rigs"
+          }
+        },
+        {
+          "id": "found",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "No other PC on this network answers as a game-streaming host. Start the host on the PC, or add it by its address in a browser.",
+            "focusable": true,
+            "title": "On your network"
+          },
+          "source": {
+            "type": "wittyrigs.found"
+          },
+          "when": {
+            "admin": true
+          }
+        },
+        {
+          "id": "more",
+          "component": "List",
+          "props": {
+            "title": "This server"
+          },
+          "when": {
+            "admin": true
+          },
+          "children": [
+            {
+              "id": "add",
+              "component": "ListItem",
+              "props": {
+                "icon": "plus",
+                "title": "Add a PC by its address",
+                "subtitle": "For one that isn't found above, or is away from this network.",
+                "to": "/page/wittyrigs-add"
+              }
+            },
+            {
+              "id": "local",
+              "component": "ListItem",
+              "props": {
+                "icon": "settings",
+                "title": "This server's own game-streaming host",
+                "subtitle": "Offer the games of a game-streaming host on this server's own hardware",
+                "to": "/page/wittyrigs-local"
+              }
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "component": "Button",
+          "props": {
+            "label": "Check again",
+            "icon": "history",
+            "variant": "ghost",
+            "op": "refresh"
+          }
+        },
+        {
+          "id": "dock",
+          "component": "Dock",
+          "props": {
+            "legend": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-rig",
+      "kind": "library",
+      "title": "{library}",
+      "icon": "devices",
+      "scope": "wittyrigs",
+      "match": {
+        "libraryKind": "rig"
+      },
+      "description": "The library page of a game PC, on every app: how it is, wake it, end what's running, its games as a grid of covers to play or start, and for an administrator its settings, pairing, and which of its apps are games. It takes over any library of kind rig.",
+      "sections": [
+        {
+          "id": "actions",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "This PC isn't here.",
+            "focusable": true,
+            "title": ""
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "actions",
+            "library": "$library"
+          }
+        },
+        {
+          "id": "games-play-wrap",
+          "component": "Stack",
+          "props": {},
+          "children": [
+            {
+              "id": "games-play",
+              "component": "Grid",
+              "props": {
+                "title": "Games on this PC ({count})",
+                "cardStyle": "game",
+                "cardSize": "m",
+                "focusable": true,
+                "empty": "message",
+                "emptyText": "This PC's games appear here once it's paired, and any of them that this profile may play.",
+                "emptyHint": "An administrator pairs it from its page."
+              },
+              "source": {
+                "type": "wittyrigs.rig",
+                "part": "games",
+                "mode": "play",
+                "library": "$library"
+              }
+            }
+          ],
+          "when": {
+            "platform": [
+              "web",
+              "desktop"
+            ]
+          }
+        },
+        {
+          "id": "games-start-wrap",
+          "component": "Stack",
+          "props": {},
+          "children": [
+            {
+              "id": "games-start",
+              "component": "Grid",
+              "props": {
+                "title": "Games on this PC ({count})",
+                "cardStyle": "game",
+                "cardSize": "m",
+                "focusable": true,
+                "empty": "message",
+                "emptyText": "This PC's games appear here once it's paired, and any of them that this profile may play.",
+                "emptyHint": "An administrator pairs it from its page."
+              },
+              "source": {
+                "type": "wittyrigs.rig",
+                "part": "games",
+                "mode": "start",
+                "library": "$library"
+              }
+            }
+          ],
+          "when": {
+            "platform": [
+              "ios",
+              "android",
+              "tvos",
+              "androidtv",
+              "visionos",
+              "quest"
+            ]
+          }
+        },
+        {
+          "id": "apps",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "This PC hasn't said what it offers yet. Pair it first.",
+            "focusable": true,
+            "title": "In its library"
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "apps",
+            "library": "$library"
+          },
+          "when": {
+            "admin": true
+          }
+        },
+        {
+          "id": "others",
+          "component": "Notice",
+          "props": {
+            "text": "Starting a game here runs it on the PC; then open Moonlight, choose the PC and the game, and Resume.",
+            "tone": "info"
+          },
+          "when": {
+            "admin": false
+          }
+        },
+        {
+          "id": "again",
+          "component": "Button",
+          "props": {
+            "label": "Check again",
+            "icon": "history",
+            "variant": "ghost",
+            "op": "refresh"
+          }
+        },
+        {
+          "id": "dock",
+          "component": "Dock",
+          "props": {
+            "legend": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-local",
+      "kind": "custom",
+      "title": "This server's game-streaming host",
+      "icon": "settings",
+      "scope": "wittyrigs",
+      "description": "For an administrator: offer the game-streaming host installed on this server as a game PC.",
+      "sections": [
+        {
+          "id": "local",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Only administrators can change this.",
+            "focusable": true,
+            "title": ""
+          },
+          "source": {
+            "type": "wittyrigs.local"
+          },
+          "when": {
+            "admin": true
+          }
+        },
+        {
+          "id": "info",
+          "component": "Notice",
+          "props": {
+            "text": "Sunshine is a separate free program (GPL-3.0). WittyRigs doesn't include it: it only looks for it, and offers its games when you ask.",
+            "tone": "info"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-play",
+      "kind": "custom",
+      "title": "{name}",
+      "icon": "game",
+      "scope": "wittyrigs",
+      "frame": "fullscreen",
+      "description": "Plays one game of a game PC in the page. Opened with ?item=<the game's item>&name=<its title>.",
+      "sections": [
+        {
+          "id": "player",
+          "component": "NativeView",
+          "props": {
+            "view": "wittyrigs.play",
+            "fallback": false,
+            "item": "$item",
+            "title": "$name"
+          },
+          "children": [
+            {
+              "id": "ways",
+              "component": "List",
+              "props": {
+                "empty": "message",
+                "emptyText": "Nothing here plays this game.",
+                "focusable": true,
+                "title": "Play"
+              },
+              "source": {
+                "type": "wittyrigs.play",
+                "item": "$item",
+                "mode": "client"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-game",
+      "kind": "detail",
+      "title": "{title}",
+      "icon": "game",
+      "scope": "wittyrigs",
+      "match": {
+        "libraryKind": "rig",
+        "mediaKind": "game"
+      },
+      "description": "The page of a game of a game PC: its cover and name, how its PC is, and the ways to play it: in the page where a page can, the command or steps for Moonlight, starting it on the PC, and where to get Moonlight.",
+      "sections": [
+        {
+          "id": "hero",
+          "component": "Banner",
+          "props": {
+            "style": "promo",
+            "buttonLabel": "Play",
+            "action": "open"
+          },
+          "source": {
+            "type": "wittyrigs.game",
+            "item": "$item"
+          }
+        },
+        {
+          "id": "pc",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "This PC isn't here.",
+            "focusable": true,
+            "title": "Game PC"
+          },
+          "source": {
+            "type": "wittyrigs.rig",
+            "part": "actions",
+            "game": "$item"
+          }
+        },
+        {
+          "id": "play-page",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Nothing here plays this game.",
+            "focusable": true,
+            "title": "Play"
+          },
+          "source": {
+            "type": "wittyrigs.play",
+            "item": "$item",
+            "mode": "page"
+          },
+          "when": {
+            "platform": [
+              "web",
+              "desktop"
+            ]
+          }
+        },
+        {
+          "id": "play-client",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Nothing here plays this game.",
+            "focusable": true,
+            "title": "Play"
+          },
+          "source": {
+            "type": "wittyrigs.play",
+            "item": "$item",
+            "mode": "client"
+          },
+          "when": {
+            "platform": [
+              "ios",
+              "android",
+              "tvos",
+              "androidtv",
+              "visionos",
+              "quest"
+            ]
+          }
+        },
+        {
+          "id": "again",
+          "component": "Button",
+          "props": {
+            "label": "Check again",
+            "icon": "history",
+            "variant": "ghost",
+            "op": "refresh"
+          }
+        },
+        {
+          "id": "dock",
+          "component": "Dock",
+          "props": {
+            "legend": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-add",
+      "kind": "custom",
+      "title": "Add a PC",
+      "icon": "plus",
+      "scope": "wittyrigs",
+      "description": "For an administrator: add a game PC by its address.",
+      "sections": [
+        {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "Type the address of a PC that runs a game-streaming host. It has to answer, and it is given a library here for its games. Pair it afterwards from its page."
+          }
+        },
+        {
+          "id": "form",
+          "component": "Form",
+          "props": {
+            "title": "Settings",
+            "op": "wittyrigs:rig.new",
+            "submitLabel": "Add"
+          },
+          "when": {
+            "admin": true
+          },
+          "children": [
+            {
+              "id": "rows",
+              "component": "List",
+              "source": {
+                "type": "wittyrigs.addForm"
+              }
+            }
+          ]
+        },
+        {
+          "id": "others",
+          "component": "Notice",
+          "props": {
+            "text": "Only administrators can change this.",
+            "tone": "info"
+          },
+          "when": {
+            "admin": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-edit",
+      "kind": "custom",
+      "title": "{name}",
+      "icon": "settings",
+      "scope": "wittyrigs",
+      "description": "For an administrator: change a game PC's name and addresses. Opened with ?item=<its number>&name=<its name>.",
+      "sections": [
+        {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "Its name here, where this server finds it, and where a streaming app reaches it from away from home. Without an address for away, a person away from home is told to join your private network first."
+          }
+        },
+        {
+          "id": "form",
+          "component": "Form",
+          "props": {
+            "title": "Settings",
+            "op": "wittyrigs:rig.update",
+            "submitLabel": "Save",
+            "item": "$item"
+          },
+          "when": {
+            "admin": true
+          },
+          "children": [
+            {
+              "id": "rows",
+              "component": "List",
+              "source": {
+                "type": "wittyrigs.editForm",
+                "rig": "$item"
+              }
+            }
+          ]
+        },
+        {
+          "id": "others",
+          "component": "Notice",
+          "props": {
+            "text": "Only administrators can change this.",
+            "tone": "info"
+          },
+          "when": {
+            "admin": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "wittyrigs-device",
+      "kind": "custom",
+      "title": "Pair a streaming app",
+      "icon": "plug",
+      "scope": "wittyrigs",
+      "description": "For an administrator: pair a streaming app with a game PC through the host on that PC. Opened with ?item=<its number>.",
+      "sections": [
+        {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "Open Moonlight on the device and choose this PC: it shows a PIN. Type it here with the host's own login for that PC, and the app is paired without typing the PIN on the PC. The password is used once and never kept."
+          }
+        },
+        {
+          "id": "form",
+          "component": "Form",
+          "props": {
+            "title": "Settings",
+            "op": "wittyrigs:rig.device",
+            "submitLabel": "Pair",
+            "item": "$item"
+          },
+          "when": {
+            "admin": true
+          },
+          "children": [
+            {
+              "id": "rows",
+              "component": "List",
+              "source": {
+                "type": "wittyrigs.deviceForm",
+                "rig": "$item"
+              }
+            }
+          ]
+        },
+        {
+          "id": "others",
+          "component": "Notice",
+          "props": {
+            "text": "Only administrators can change this.",
+            "tone": "info"
+          },
+          "when": {
+            "admin": false
+          }
+        }
+      ]
+    }
+  ]
+}

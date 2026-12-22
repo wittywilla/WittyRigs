@@ -1,0 +1,30 @@
+[package]
+name = "wittyrigs"
+description = "WittyRigs, a module for WittyMediaServer: game PCs that stream their games as games libraries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "rt", "sync", "time", "net", "io-util", "fs"] }
+witty = { git = "https://github.com/wittywilla/WittyMediaSDK", rev = "757b9e3b4da5c2e74aa0521a0e726f5793bb5886" }
+wittycouch = { git = "https://github.com/wittywilla/WittyCouch", rev = "6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7" }
+wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7" }
+wittycouch-host = { git = "https://github.com/wittywilla/WittyCouchHost", rev = "72f1b052957be46c3f7dccf52c1183639e462c28" }
+
+[dev-dependencies]
+axum = "0.8"
+tempfile = "3"
+wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7", features = ["fake"] }
+
+[lints]
+workspace = true

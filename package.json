@@ -1,20 +1,23 @@
 {
   "name": "@wittywilla/wittyrigs",
-  "version": "0.5.0",
-  "private": true,
-  "description": "The browser half of WittyRigs: a gaming PC's library and games, playing them in the page, and its Settings sections in WittyMediaServer.",
+  "version": "0.10.0-alpha.1",
+  "description": "The pages of WittyRigs: the player for a game PC's streams. A view of module API 7.",
   "license": "AGPL-3.0-or-later",
   "author": "WittyWilla (https://github.com/wittywilla)",
   "type": "module",
-  "main": "./web/index.ts",
   "scripts": {
-    "build:bundle": "node ${WITTYMODULE:-../WittyModule}/kit/web/build-bundle.mjs ."
+    "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
+    "test": "node --experimental-strip-types --test scripts/test-web.mjs tests/*.test.mjs"
   },
   "repository": "github:wittywilla/WittyRigs",
   "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "dependencies": {
+    "@wittywilla/wittycouch": "git+https://github.com/wittywilla/WittyCouch.git#6eabb6ab4b429813ad87498fb3d61b7eed9cdfb7",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-router-dom": "^7.18.5",
-    "vite": "^8.3.5"
+    "react-dom": "^19.0.0"
   }
 }
