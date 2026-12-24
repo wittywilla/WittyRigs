@@ -51,6 +51,6 @@ async fn main() -> std::process::ExitCode {
         .event(witty::events::USER_DELETED, routes::user_deleted)
         .event(witty::events::LIBRARY_REMOVED, routes::library_removed)
         .uninstall(routes::uninstall);
-    let m = sources::ALL.into_iter().fold(m, |m, name| m.source(name, src(name)));
+    let m = sources::ALL.into_iter().fold(m, |m, name| m.source(name.strip_prefix("wittyrigs.").unwrap_or(name), src(name)));
     commands::NAMES.into_iter().fold(m, |m, name| m.command(name, cmd(name))).run().await
 }
