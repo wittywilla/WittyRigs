@@ -858,7 +858,7 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
     for (state, label) in [
         ("busy", "Playing"),
         ("asleep", "Asleep"),
-        ("no-sunshine", "Sunshine off"),
+        ("no-sunshine", "Host off"),
         ("not-paired", "Not paired"),
         ("error", "Needs a look"),
     ] {
@@ -1024,7 +1024,7 @@ async fn a_games_page_has_its_cover_its_pc_and_its_ways_to_play() {
     let page = r.app.rows(&person(), &granted(), &r.admin, sources::PLAY, &asked(&[("item", json!(item)), ("mode", json!("page"))])).await;
     assert!(by_id(&page, "play")["route"].as_str().unwrap().starts_with("/page/wittyrigs-play?item="));
     assert_eq!(by_id(&page, "start")["action"]["op"], sources::CMD_START);
-    assert!(page.iter().any(|x| x["id"] == "setup") && page.iter().any(|x| x["id"] == "get"));
+    assert!(page.iter().any(|x| x["id"] == "setup-1") && page.iter().any(|x| x["id"] == "get"));
     let client = r
         .app
         .rows(
