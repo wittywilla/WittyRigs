@@ -224,11 +224,20 @@ impl App {
             return Vec::new();
         }
         match source {
-            RIGS => self.rig_list_rows(who, h).await,
+            RIGS => {
+                let mut rows = self.rig_list_rows(who, h).await;
+                if rows.is_empty() && who.admin {
+                    let mut add = row("add", "No game PCs here yet", "Add a gaming PC and its games become a library.", "devices");
+                    add.insert("trailing".into(), json!("Add a PC"));
+                    add.insert("route".into(), json!("/page/wittyrigs-add"));
+                    rows.push(add);
+                }
+                rows
+            }
             RIG => {
                 let Some(rig) = self.rig_of(who, h, req).await else { return Vec::new() };
                 match param(req, "part").as_str() {
-                    "games" => self.game_rows(h, &rig, &param(req, "mode"), set).await,
+                    "games" => self.game_rows(h, &rig, &param(req, "mode"), set, Order::of(req)).await,
                     "apps" if who.admin => app_rows(&rig),
                     "apps" => Vec::new(),
                     _ => self.action_rows(who, &rig).await,
@@ -414,11 +423,17 @@ impl App {
     }
 
     /// A PC's games this person may see, by title: each opens the player, or starts the game on the PC.
-    async fn game_rows(&self, h: &Hosts, rig: &Rig, mode: &str, set: &Settings) -> Vec<Row> {
+    async fn game_rows(&self, h: &Hosts, rig: &Rig, mode: &str, set: &Settings, order: Order) -> Vec<Row> {
         let q = ListItemsParams { library: Some(rig.library.clone()), limit: Some(500), ..ListItemsParams::default() };
         let Ok(page) = h.me.list_items(&q).await else { return Vec::new() };
         let mut items = page.items;
         items.sort_by_cached_key(|it| it.title.to_lowercase());
+        if order.by_added {
+            items.sort_by_key(|it| it.added);
+        }
+        if order.desc {
+            items.reverse();
+        }
         items
             .iter()
             .map(|it| {
@@ -498,17 +513,19 @@ impl App {
         out
     }
 
-    /// The ways to play one game, for a kind of app (`mode`: `page` where a page can play, else `client`).
+    /// The ways to play one game, for a kind of app. `mode`: `page` and `device` are a computer and a phone or
+    /// television that draw the player, `computer` and `client` the same two where it isn't drawn.
     async fn play_rows(&self, who: &Who, set: &Settings, h: &Hosts, req: &SourceRequest) -> Vec<Row> {
         let item = param(req, "item");
         let (mode, os) = (param(req, "mode"), param(req, "os"));
-        let dev = Device { client: if mode == "page" { "browser".into() } else { "android".into() }, os: os.clone() };
+        let (here, computer) = (matches!(mode.as_str(), "page" | "device"), matches!(mode.as_str(), "page" | "computer"));
+        let dev = Device { client: if computer { "browser".into() } else { "android".into() }, os: os.clone() };
         let Ok(v) = self.play_plan(who, set, h, &item, dev).await else { return Vec::new() };
         let mut out = Vec::new();
         if !v.ready {
             out.push(row("state", "Not ready", &v.message, "warning"));
         }
-        if mode == "page" && v.methods.iter().any(|m| m.kind == "client") {
+        if here && v.methods.iter().any(|m| m.kind == "client") {
             let mut r = row("play", "Play here", "Plays in this page, with a controller, keyboard, mouse or touch.", "play");
             r.insert("route".into(), json!(format!("/page/{PAGE_PLAY}?item={}&name={}", item, escape(&v.game.title))));
             out.push(r);
@@ -522,7 +539,7 @@ impl App {
                 &[],
             ));
         }
-        out.extend(self.moonlight_rows(who, set, h, &item, mode == "page", &v).await);
+        out.extend(self.moonlight_rows(who, set, h, &item, computer, &v).await);
         // An Android phone or TV opens the app itself; a page drawn anywhere else leaves this row out.
         let mut r = row("open", "Open Moonlight", "Then choose the PC and the game.", "play");
         let store = ways::install_for(if os == "firetv" { "firetv" } else { "android" }).map(|i| i.url);
@@ -587,6 +604,20 @@ impl App {
             out.push(row(&format!("setup-{}", n + 1), &title, step, "info"));
         }
         out
+    }
+}
+
+/// The order the page's filter bar asks for: by name from A unless it says otherwise.
+#[derive(Debug, Clone, Copy, Default)]
+struct Order {
+    by_added: bool,
+    desc: bool,
+}
+
+impl Order {
+    fn of(req: &SourceRequest) -> Self {
+        let filter = |name: &str| req.params.get("filter").and_then(|f| f.get(name)).and_then(Value::as_str).unwrap_or_default();
+        Self { by_added: filter("sort") == "added", desc: matches!(filter("desc"), "1" | "true") }
     }
 }
 

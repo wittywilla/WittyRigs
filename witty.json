@@ -133,7 +133,7 @@
       {
         "id": "wittyrigs",
         "menu": "account",
-        "label": "Shared game PCs",
+        "label": "Game PCs",
         "icon": "devices",
         "kinds": ["game"],
         "run": {

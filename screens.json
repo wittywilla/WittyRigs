@@ -89,6 +89,12 @@
               "label": "Starts it on the PC"
             }
           ]
+        },
+        {
+          "name": "filterable",
+          "type": "bool",
+          "label": "Follows the page's filters",
+          "required": false
         }
       ]
     },
@@ -119,7 +125,7 @@
     {
       "type": "wittyrigs.play",
       "label": "Ways to play a game",
-      "description": "What a device can do to play one game of a PC: play in the page, start it on the PC, and where to get Moonlight.",
+      "description": "What a device can do to play one game of a PC: play here, start it on the PC, and where to get Moonlight.",
       "icon": "game",
       "yields": [
         "view"
@@ -142,11 +148,19 @@
           "options": [
             {
               "value": "page",
-              "label": "A browser or desktop app"
+              "label": "A computer that shows the player"
+            },
+            {
+              "value": "device",
+              "label": "A phone, tablet or TV that shows the player"
+            },
+            {
+              "value": "computer",
+              "label": "A browser or desktop app without the player"
             },
             {
               "value": "client",
-              "label": "A phone, tablet or TV"
+              "label": "A phone, tablet or TV without the player"
             }
           ]
         },
@@ -428,7 +442,7 @@
             "empty": "message",
             "emptyText": "No game PCs here yet. An administrator adds a gaming PC running a game-streaming host; its games become a library.",
             "focusable": true,
-            "title": "Game PCs"
+            "title": ""
           },
           "source": {
             "type": "wittyrigs.rigs"
@@ -533,6 +547,18 @@
           "props": {},
           "children": [
             {
+              "id": "games-play-sort",
+              "component": "FilterBar",
+              "props": {
+                "target": "games-play",
+                "fields": [],
+                "sorts": [
+                  "title",
+                  "added"
+                ]
+              }
+            },
+            {
               "id": "games-play",
               "component": "Grid",
               "props": {
@@ -548,14 +574,22 @@
                 "type": "wittyrigs.rig",
                 "part": "games",
                 "mode": "play",
-                "library": "$library"
+                "library": "$library",
+                "filterable": true
               }
             }
           ],
           "when": {
-            "platform": [
-              "web",
-              "desktop"
+            "any": [
+              {
+                "platform": [
+                  "web",
+                  "desktop"
+                ]
+              },
+              {
+                "capability": "moduleViews"
+              }
             ]
           }
         },
@@ -564,6 +598,18 @@
           "component": "Stack",
           "props": {},
           "children": [
+            {
+              "id": "games-start-sort",
+              "component": "FilterBar",
+              "props": {
+                "target": "games-start",
+                "fields": [],
+                "sorts": [
+                  "title",
+                  "added"
+                ]
+              }
+            },
             {
               "id": "games-start",
               "component": "Grid",
@@ -580,7 +626,8 @@
                 "type": "wittyrigs.rig",
                 "part": "games",
                 "mode": "start",
-                "library": "$library"
+                "library": "$library",
+                "filterable": true
               }
             }
           ],
@@ -592,7 +639,10 @@
               "androidtv",
               "visionos",
               "quest"
-            ]
+            ],
+            "not": {
+              "capability": "moduleViews"
+            }
           }
         },
         {
@@ -697,6 +747,27 @@
           },
           "children": [
             {
+              "id": "ways-computer",
+              "component": "List",
+              "props": {
+                "empty": "message",
+                "emptyText": "Nothing here plays this game.",
+                "focusable": true,
+                "title": "Play"
+              },
+              "source": {
+                "type": "wittyrigs.play",
+                "item": "$item",
+                "mode": "computer"
+              },
+              "when": {
+                "platform": [
+                  "web",
+                  "desktop"
+                ]
+              }
+            },
+            {
               "id": "ways",
               "component": "List",
               "props": {
@@ -709,6 +780,16 @@
                 "type": "wittyrigs.play",
                 "item": "$item",
                 "mode": "client"
+              },
+              "when": {
+                "platform": [
+                  "ios",
+                  "android",
+                  "tvos",
+                  "androidtv",
+                  "visionos",
+                  "quest"
+                ]
               }
             }
           ]
@@ -773,7 +854,58 @@
             "platform": [
               "web",
               "desktop"
-            ]
+            ],
+            "capability": "moduleViews"
+          }
+        },
+        {
+          "id": "play-device",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Nothing here plays this game.",
+            "focusable": true,
+            "title": "Play"
+          },
+          "source": {
+            "type": "wittyrigs.play",
+            "item": "$item",
+            "mode": "device"
+          },
+          "when": {
+            "platform": [
+              "ios",
+              "android",
+              "tvos",
+              "androidtv",
+              "visionos",
+              "quest"
+            ],
+            "capability": "moduleViews"
+          }
+        },
+        {
+          "id": "play-computer",
+          "component": "List",
+          "props": {
+            "empty": "message",
+            "emptyText": "Nothing here plays this game.",
+            "focusable": true,
+            "title": "Play"
+          },
+          "source": {
+            "type": "wittyrigs.play",
+            "item": "$item",
+            "mode": "computer"
+          },
+          "when": {
+            "platform": [
+              "web",
+              "desktop"
+            ],
+            "not": {
+              "capability": "moduleViews"
+            }
           }
         },
         {
@@ -798,7 +930,10 @@
               "androidtv",
               "visionos",
               "quest"
-            ]
+            ],
+            "not": {
+              "capability": "moduleViews"
+            }
           }
         },
         {
