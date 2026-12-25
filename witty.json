@@ -35,6 +35,10 @@
       ]
     },
     {
+      "capability": "features.provide",
+      "why": "Lets the games page of WittyPlay show and start the games of the shared game PCs a person may use."
+    },
+    {
       "capability": "data",
       "why": "Keeps the PCs, their pairings and keys in its own folder."
     },
