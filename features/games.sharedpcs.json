@@ -1,0 +1,95 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/module/7/feature.json",
+  "name": "games.sharedpcs",
+  "title": "Games of shared gaming PCs",
+  "version": "1.0.0",
+  "calls": [
+    {
+      "name": "list",
+      "summary": "The PC games the person asking may play, and where each plays.",
+      "request": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "response": {
+        "type": "object",
+        "required": [
+          "games",
+          "pcs"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "pc",
+                "state",
+                "running",
+                "page",
+                "params"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "pc": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "running": {
+                  "type": "boolean"
+                },
+                "cover": {
+                  "type": "string",
+                  "description": "The library item whose poster is its cover"
+                },
+                "page": {
+                  "type": "string",
+                  "description": "The page of this module that plays it"
+                },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "pcs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "as": "admin",
+          "request": {},
+          "response": {
+            "games": [],
+            "pcs": 0
+          }
+        },
+        {
+          "as": "kid",
+          "request": {},
+          "response": {
+            "games": [],
+            "pcs": 0
+          }
+        }
+      ]
+    }
+  ]
+}

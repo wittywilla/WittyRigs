@@ -1344,3 +1344,21 @@ fn a_persons_own_play_settings_are_read_and_held_to_their_limits() {
         Settings::from_host(&host(&[("playHeight", json!(5)), ("playFrameRate", json!(1)), ("playBitrate", json!(10_000_000))])).chosen;
     assert_eq!(bad, P::default(), "values outside the limits are no choice");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_pcs_games_are_shared_only_with_whom_may_see_them() {
+    let r = setup().await;
+    let pc = pc().await;
+    paired(&r, &pc).await;
+    let shared = r.app.shared_games(&person(), &granted(), &r.admin).await;
+    assert_eq!(shared["pcs"], 1);
+    let titles: Vec<_> = shared["games"].as_array().unwrap().iter().map(|g| g["title"].as_str().unwrap()).collect();
+    assert_eq!(titles.len(), 2);
+    for g in shared["games"].as_array().unwrap() {
+        assert_eq!((&g["pc"], &g["page"]), (&json!("Den PC"), &json!("wittyrigs-play")));
+    }
+    // A profile that may see none of the games, or may not use games, is told of nothing.
+    assert_eq!(r.app.shared_games(&person(), &granted(), &r.kid).await, json!({ "games": [], "pcs": 0 }));
+    let barred = Who { id: "2".into(), admin: false, limits: vec!["games".into()] };
+    assert_eq!(r.app.shared_games(&barred, &granted(), &r.admin).await, json!({ "games": [], "pcs": 0 }));
+}

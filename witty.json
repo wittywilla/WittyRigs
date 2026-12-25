@@ -120,6 +120,14 @@
       }
     ]
   },
+  "provides": [
+    {
+      "name": "games.sharedpcs",
+      "version": "1.0.0",
+      "contract": "features/games.sharedpcs.json",
+      "label": "The games of the shared gaming PCs"
+    }
+  ],
   "extends": {
     "players": [
       {
