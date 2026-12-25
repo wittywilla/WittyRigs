@@ -311,7 +311,7 @@ impl App {
         let mut act = json!({ "type": "command", "op": op, "item": "local", "params": {} });
         if !st.enabled {
             act["confirm"] = json!(format!(
-                "Sunshine is a separate program under the {} licence, and WittyRigs doesn't include it. Offer this server's games?",
+                "Sunshine is a separate program under the {} license, and WittyRigs doesn't include it. Offer this server's games?",
                 st.license
             ));
         }

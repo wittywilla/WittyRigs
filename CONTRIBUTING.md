@@ -6,4 +6,4 @@ WittyRigs is part of [WittyMediaServer](https://github.com/wittywilla/WittyMedia
 - **Branches:** work goes on `testing`. Commit titles say what changed.
 - **Checks:** CI must pass before a PR can merge. Run the repository's tests locally first.
 - **No media titles or brand names** in code, docs, commits or screenshots; use made-up titles in examples and tests.
-- **Licence:** by contributing you agree your change is released under the repository's [LICENSE](LICENSE).
+- **License:** by contributing you agree your change is released under the repository's [LICENSE](LICENSE).
