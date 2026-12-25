@@ -2434,55 +2434,15 @@ dependencies = [
  "tokio-tungstenite 0.30.0",
  "tower-http",
  "tracing-core",
- "witty-api 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d)",
- "witty-doc 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d)",
- "witty-screens 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d)",
-]
-
-[[package]]
-name = "witty"
-version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
-dependencies = [
- "axum",
- "base64 0.23.1",
- "futures-util",
- "jiff",
- "serde",
- "serde_json",
- "serde_urlencoded",
- "subtle",
- "tokio",
- "tokio-tungstenite 0.30.0",
- "tower-http",
- "tracing-core",
- "witty-api 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031)",
- "witty-doc 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031)",
- "witty-screens 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031)",
+ "witty-api",
+ "witty-doc",
+ "witty-screens",
 ]
 
 [[package]]
 name = "witty-api"
 version = "0.10.0-alpha"
 source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d#74e43e2ea7b41a06b059a3dd7ffc35225067928d"
-dependencies = [
- "axum",
- "base64 0.23.1",
- "http-body-util",
- "hyper",
- "hyper-util",
- "jiff",
- "percent-encoding",
- "serde",
- "serde_json",
- "tokio",
- "tower",
-]
-
-[[package]]
-name = "witty-api"
-version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -2506,32 +2466,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "witty-doc"
-version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "witty-screens"
 version = "0.10.0-alpha"
 source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d#74e43e2ea7b41a06b059a3dd7ffc35225067928d"
-dependencies = [
- "flate2",
- "jiff",
- "regex",
- "regex-lite",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
-]
-
-[[package]]
-name = "witty-screens"
-version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
 dependencies = [
  "flate2",
  "jiff",
@@ -2546,8 +2483,9 @@ dependencies = [
 [[package]]
 name = "wittycouch"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=e4e2c56d4bc31be26c6a338c83ac63079ab500ef#e4e2c56d4bc31be26c6a338c83ac63079ab500ef"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=63169355a49b1e29d3f55aa20b910a37b8eee42e#63169355a49b1e29d3f55aa20b910a37b8eee42e"
 dependencies = [
+ "base64 0.22.1",
  "bytes",
  "futures-util",
  "getrandom 0.4.4",
@@ -2557,7 +2495,7 @@ dependencies = [
  "sha2",
  "str0m",
  "tokio",
- "witty 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031)",
+ "witty",
  "wittycouch-gamestream",
  "wittycouch-host",
 ]
@@ -2565,7 +2503,7 @@ dependencies = [
 [[package]]
 name = "wittycouch-gamestream"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=e4e2c56d4bc31be26c6a338c83ac63079ab500ef#e4e2c56d4bc31be26c6a338c83ac63079ab500ef"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=63169355a49b1e29d3f55aa20b910a37b8eee42e#63169355a49b1e29d3f55aa20b910a37b8eee42e"
 dependencies = [
  "aes",
  "getrandom 0.4.4",
@@ -2624,7 +2562,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "tokio",
- "witty 0.10.0-alpha (git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d)",
+ "witty",
  "wittycouch",
  "wittycouch-gamestream",
  "wittycouch-host",
