@@ -67,7 +67,7 @@ test('every route the pages call is one api.json documents', () => {
   // The player's own are named in the host it is given, and called by the shared player's code.
   for (const m of read('src/host.ts').matchAll(/\b(?:start|starting|cancelStart|webrtc|end): OPS\.(\w+)/g)) names.push(ops.get(m[1]))
   names.sort()
-  assert.deepEqual([...new Set(names)], ['rigsEnd', 'rigsStartCancel', 'rigsStarting', 'rigsStream', 'rigsWebrtc'])
+  assert.deepEqual([...new Set(names)], ['rigsEnd', 'rigsPlay', 'rigsStartCancel', 'rigsStarting', 'rigsStream', 'rigsWebrtc'])
   for (const n of names) assert.ok(operations.get(n), n)
   for (const n of ['rigsAdd', 'rigsFind', 'rigsDevicePin', 'rigsPair', 'rigsRemove', 'rigsUpdate']) assert.equal(operations.get(n).op['x-witty-auth'], 'admin', n, 'the screens call it')
   assert.ok(operations.get('rigsEnd').op.parameters.some((p) => p.name === 'quit'), 'ending can quit the game')

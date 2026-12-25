@@ -12,6 +12,7 @@
   "server": ">=0.10.0-alpha",
   "summary": "Gaming PCs that stream their games, as games libraries of your server.",
   "description": "docs/description.md",
+  "icon": "icon.svg",
   "categories": [
     "games"
   ],
@@ -133,7 +134,7 @@
       {
         "id": "wittyrigs",
         "menu": "account",
-        "label": "Shared game PCs",
+        "label": "Game PCs",
         "icon": "devices",
         "kinds": ["game"],
         "run": {
