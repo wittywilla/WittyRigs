@@ -1349,7 +1349,7 @@ fn a_persons_own_play_settings_are_read_and_held_to_their_limits() {
 async fn a_pcs_games_are_shared_only_with_whom_may_see_them() {
     let r = setup().await;
     let pc = pc().await;
-    let v = paired(&r, &pc).await;
+    paired(&r, &pc).await;
     let shared = r.app.shared_games(&person(), &granted(), &r.admin).await;
     assert_eq!(shared["pcs"], 1);
     let titles: Vec<_> = shared["games"].as_array().unwrap().iter().map(|g| g["title"].as_str().unwrap()).collect();
