@@ -2420,7 +2420,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "witty"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
+source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d#74e43e2ea7b41a06b059a3dd7ffc35225067928d"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -2442,7 +2442,7 @@ dependencies = [
 [[package]]
 name = "witty-api"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
+source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d#74e43e2ea7b41a06b059a3dd7ffc35225067928d"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -2460,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "witty-doc"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
+source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d#74e43e2ea7b41a06b059a3dd7ffc35225067928d"
 dependencies = [
  "serde_json",
 ]
@@ -2468,7 +2468,7 @@ dependencies = [
 [[package]]
 name = "witty-screens"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=f14e345a3d54dfbf5cea843a9f75619f3513b031#f14e345a3d54dfbf5cea843a9f75619f3513b031"
+source = "git+https://github.com/wittywilla/WittyMediaSDK?rev=74e43e2ea7b41a06b059a3dd7ffc35225067928d#74e43e2ea7b41a06b059a3dd7ffc35225067928d"
 dependencies = [
  "flate2",
  "jiff",
@@ -2483,8 +2483,9 @@ dependencies = [
 [[package]]
 name = "wittycouch"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=e4e2c56d4bc31be26c6a338c83ac63079ab500ef#e4e2c56d4bc31be26c6a338c83ac63079ab500ef"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=63169355a49b1e29d3f55aa20b910a37b8eee42e#63169355a49b1e29d3f55aa20b910a37b8eee42e"
 dependencies = [
+ "base64 0.22.1",
  "bytes",
  "futures-util",
  "getrandom 0.4.4",
@@ -2502,7 +2503,7 @@ dependencies = [
 [[package]]
 name = "wittycouch-gamestream"
 version = "0.10.0-alpha"
-source = "git+https://github.com/wittywilla/WittyCouch?rev=e4e2c56d4bc31be26c6a338c83ac63079ab500ef#e4e2c56d4bc31be26c6a338c83ac63079ab500ef"
+source = "git+https://github.com/wittywilla/WittyCouch?rev=63169355a49b1e29d3f55aa20b910a37b8eee42e#63169355a49b1e29d3f55aa20b910a37b8eee42e"
 dependencies = [
  "aes",
  "getrandom 0.4.4",
