@@ -16,15 +16,15 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 tokio = { version = "1", features = ["macros", "rt", "sync", "time", "net", "io-util", "fs"] }
-witty = { git = "https://github.com/wittywilla/WittyMediaSDK", rev = "8a25ef5127c31ab51620dca1ccc5d02b42d480af" }
-wittycouch = { git = "https://github.com/wittywilla/WittyCouch", rev = "a941505f98c3be267bda831a85f7472e4e2db417" }
-wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "a941505f98c3be267bda831a85f7472e4e2db417" }
+witty = { git = "https://github.com/wittywilla/WittyMediaSDK", rev = "f14e345a3d54dfbf5cea843a9f75619f3513b031" }
+wittycouch = { git = "https://github.com/wittywilla/WittyCouch", rev = "33d7e5789395fa1277852f7266333be2c77c0985" }
+wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "33d7e5789395fa1277852f7266333be2c77c0985" }
 wittycouch-host = { git = "https://github.com/wittywilla/WittyCouchHost", rev = "4efa6aecd6b6d3b0e8950dcfd22e793166c3e222" }
 
 [dev-dependencies]
 axum = "0.8"
 tempfile = "3"
-wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "a941505f98c3be267bda831a85f7472e4e2db417", features = ["fake"] }
+wittycouch-gamestream = { git = "https://github.com/wittywilla/WittyCouch", rev = "33d7e5789395fa1277852f7266333be2c77c0985", features = ["fake"] }
 
 [lints]
 workspace = true
