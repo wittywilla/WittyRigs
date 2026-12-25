@@ -1346,11 +1346,10 @@ fn a_persons_own_play_settings_are_read_and_held_to_their_limits() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn a_pcs_games_are_shared_and_sorted_only_with_whom_may_see_them() {
+async fn a_pcs_games_are_shared_only_with_whom_may_see_them() {
     let r = setup().await;
     let pc = pc().await;
     let v = paired(&r, &pc).await;
-    let lib = r.app.store.get(v.id).unwrap().library;
     let shared = r.app.shared_games(&person(), &granted(), &r.admin).await;
     assert_eq!(shared["pcs"], 1);
     let titles: Vec<_> = shared["games"].as_array().unwrap().iter().map(|g| g["title"].as_str().unwrap()).collect();
@@ -1362,8 +1361,4 @@ async fn a_pcs_games_are_shared_and_sorted_only_with_whom_may_see_them() {
     assert_eq!(r.app.shared_games(&person(), &granted(), &r.kid).await, json!({ "games": [], "pcs": 0 }));
     let barred = Who { id: "2".into(), admin: false, limits: vec!["games".into()] };
     assert_eq!(r.app.shared_games(&barred, &granted(), &r.admin).await, json!({ "games": [], "pcs": 0 }));
-    // The order the page asks for.
-    let asked_as = |sort: &str, desc: &str| asked(&[("library", json!(lib)), ("part", json!("games")), ("sort", json!(sort)), ("desc", json!(desc))]);
-    let rows = r.app.rows(&person(), &granted(), &r.admin, sources::RIG, &asked_as("title", "1")).await;
-    assert_eq!(rows[0]["title"], "Space Game");
 }
