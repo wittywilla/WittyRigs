@@ -124,7 +124,7 @@ fn connect_message(err: &Error) -> (u16, String) {
 /// Why pairing didn't finish, in words for a person.
 pub fn pair_message(e: &Error) -> String {
     match e {
-        Error::Cancelled => "Pairing was cancelled.".into(),
+        Error::Cancelled => "Pairing was canceled.".into(),
         Error::WrongPin | Error::PairTimedOut | Error::AlreadyPairing | Error::Imposter | Error::TooOld => format!("{e}."),
         _ => format!("Pairing didn't finish: {e}."),
     }

@@ -9,5 +9,5 @@
 ## Checklist
 
 - [ ] Tests added or updated, and CI passes
-- [ ] Docs and changelog updated where behaviour changed
+- [ ] Docs and changelog updated where behavior changed
 - [ ] No media titles, brand names or personal data in code, docs or screenshots
