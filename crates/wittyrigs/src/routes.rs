@@ -336,6 +336,22 @@ pub fn router() -> Router {
 }
 
 /// Gives an SDUI source its rows.
+/// The shared feature `games.sharedpcs`: the PC games of whoever the calling module acts for. The person's limits are
+/// this module's to hold to, whatever the caller says.
+pub async fn shared_games(cx: Cx) -> Result<serde_json::Value, witty::Problem> {
+    let Some(who) = cx.person().map(Who::of) else {
+        return Err(witty::Problem::new(401, "WR4001", "Sign in first", "Nobody is signed in."));
+    };
+    let unreachable = || witty::Problem::new(503, "WR5003", "Game PCs can't be read now", "WittyRigs can't reach its data right now.");
+    let a = app().map_err(|_| unreachable())?;
+    let h = hosts_of(&cx);
+    if a.first_use() {
+        a.reconcile(&h.module).await;
+    }
+    let set = settings_of(&cx).await;
+    Ok(a.shared_games(&who, &set, &h).await)
+}
+
 pub async fn source(cx: Cx, name: &'static str, req: SourceRequest) -> Result<SourceAnswer, witty::Problem> {
     let Some(who) = cx.person().map(Who::of) else { return Ok(SourceAnswer::default()) };
     let a = app().map_err(|f| f.problem())?;

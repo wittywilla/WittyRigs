@@ -422,6 +422,35 @@ impl App {
         out
     }
 
+    /// Every PC game this person may see, for another module to show beside its own (the shared feature
+    /// `games.sharedpcs`): what each is called, where it plays and how that PC is, and the page that plays it.
+    pub async fn shared_games(&self, who: &Who, set: &Settings, h: &Hosts) -> Value {
+        let (mut games, mut pcs) = (Vec::new(), 0);
+        for rig in self.store.rigs() {
+            if !who.allowed() || !self.visible(who, h, &rig).await {
+                continue;
+            }
+            pcs += 1;
+            let v = self.view_of(who, &rig).await;
+            let q = ListItemsParams { library: Some(rig.library.clone()), limit: Some(500), ..ListItemsParams::default() };
+            let Ok(page) = h.me.list_items(&q).await else { continue };
+            for it in page.items.iter().filter(|it| it.kind == library::GAME) {
+                let playable = set.media_port.is_some();
+                let mut g = json!({
+                    "id": it.id, "title": it.title, "pc": rig.name, "state": state_label(&v.state),
+                    "running": v.current_game.as_deref() == Some(it.title.as_str()),
+                    "page": if playable { PAGE_PLAY } else { "wittyrigs-game" },
+                    "params": { "item": it.id, "name": it.title },
+                });
+                if picture(it).is_some() {
+                    g["cover"] = json!(it.id);
+                }
+                games.push(g);
+            }
+        }
+        json!({ "games": games, "pcs": pcs })
+    }
+
     /// A PC's games this person may see, by title: each opens the player, or starts the game on the PC.
     async fn game_rows(&self, h: &Hosts, rig: &Rig, mode: &str, set: &Settings, order: Order) -> Vec<Row> {
         let q = ListItemsParams { library: Some(rig.library.clone()), limit: Some(500), ..ListItemsParams::default() };
