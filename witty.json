@@ -10,7 +10,7 @@
   "statusNote": "Early alpha: moved from Go to Rust for 0.10.0, so expect rough edges. Each PC is a library of the server.",
   "api": "7",
   "server": ">=0.10.0-alpha",
-  "summary": "Gaming PCs that stream their games, as games libraries of your server.",
+  "summary": "Share gaming PCs' games with your household, with age limits and profiles",
   "description": "docs/description.md",
   "icon": "icon.svg",
   "categories": [
@@ -20,35 +20,35 @@
     {
       "capability": "network",
       "any": true,
-      "why": "Connects to the gaming PCs an administrator adds, here or over the internet, and only ever speaks a game-stream server's one protocol. The server's owner chooses which networks it may reach."
+      "why": "To connect to the gaming PCs an administrator adds, at home or over the internet. It only speaks the game-streaming protocol, and the server's owner chooses which networks it may reach."
     },
     {
       "capability": "network.listen.lan",
-      "why": "Receives the stream of video, sound and controls from your browser over UDP.",
+      "why": "To carry the picture, sound and controls between your browser and the server.",
       "ports": [
         {
           "protocol": "udp",
           "from": 46801,
           "to": 46801,
-          "why": "One port that every stream's video, sound and controls share. Forward it on your router for players away from home."
+          "why": "To carry every stream's video, sound and controls. Forward it on your router for players away from home."
         }
       ]
     },
     {
       "capability": "features.provide",
-      "why": "Lets the games page of WittyPlay show and start the games of the shared game PCs a person may use."
+      "why": "To show and start the shared PCs' games on WittyPlay's games page, for people who may see them."
     },
     {
       "capability": "data",
-      "why": "Keeps the PCs, their pairings and keys in its own folder."
+      "why": "To keep the PCs and their pairings."
     },
     {
       "capability": "library.read",
-      "why": "Sees which games a person may see, so a PC with nothing for them stays hidden."
+      "why": "To show each person only the games they may see."
     },
     {
       "capability": "library.write",
-      "why": "Keeps one library of games for each PC, with a game's picture, the same as the PC offers."
+      "why": "To keep one library of games for each PC, with the games' pictures."
     }
   ],
   "processes": {
@@ -105,7 +105,7 @@
   "launches": [
     {
       "android": "com.limelight",
-      "why": "Opens Moonlight on an Android phone or TV, to play a game of a game PC"
+      "why": "To open a streaming app on an Android phone or TV and play a game from a gaming PC."
     }
   ],
   "declares": {

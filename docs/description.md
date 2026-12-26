@@ -1,10 +1,8 @@
-Gaming PCs that stream their games, as games libraries of your server.
+Adds the games on your gaming PCs to the server as libraries, one for each PC, for everyone who may see them.
 
-- **One library for each PC.** An administrator adds a PC (found on the network or by address) and pairs it once with a PIN typed on that PC. Its games become a library of the server, with their pictures, kept as the PC offers them.
-- **The server decides who sees what.** A person sees a PC's library as they see any other: Kids and limited profiles see only what is unlocked for them.
-- **Plays in the page** with controllers, keyboard, mouse and touch, or starts the game on the PC to pick up in a streaming app on a phone or television.
-- **Wake a PC, end what's running, choose which of its apps are games** from its page.
-- **This server's own streaming host** can be offered as one more PC, when an administrator asks.
-- **Light on the server:** the video and sound are passed on as they come, never decoded or re-encoded, and nothing runs when nobody is using it.
+- An administrator finds a PC on the network or adds it by address, then pairs it once with a PIN typed on that PC. Its games appear with their pictures.
+- Kids and limited profiles see only what is unlocked for them.
+- Play in the browser or desktop app with controllers, keyboard, mouse or touch, or start the game on the PC and pick it up in a streaming app on a phone or TV.
+- Wake a PC, end what's running, and choose which of its apps are shown, from its page.
 
-It connects to PCs that others may run, and what they offer isn't provided or checked. No games come with it.
+Each PC needs a game-streaming host, a program its owner installs; on a phone or TV you may need a streaming app too. The host on this server can be added too. The video and sound pass through your server unchanged. No games come with it.
