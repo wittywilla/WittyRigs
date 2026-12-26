@@ -110,7 +110,7 @@ test('the screens name views, sources and pages that exist, and the play page is
   })
   assert.equal(pages.get('wittyrigs-play').frame, 'fullscreen')
   assert.equal(screens.navigation, undefined, 'its page is in Settings, not in the main menu')
-  assert.ok(json('witty.json').extends.menus.every((e) => pages.has(e.run.page)))
+  assert.ok(JSON.parse(read('witty.json')).extends.menus.every((e) => pages.has(e.run.page)))
   for (const a of manifest.extends.actions) assert.ok(pages.has(a.run.page), a.id)
   const rust = readFileSync(join(root, 'crates/wittyrigs/src/sources.rs'), 'utf8')
   for (const m of rust.matchAll(/PAGE_\w+: &str = "([\w-]+)"/g)) assert.ok(pages.has(m[1]), m[1])
