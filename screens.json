@@ -410,22 +410,6 @@
       ]
     }
   ],
-  "navigation": [
-    {
-      "id": "wittyrigs",
-      "label": "Game PCs",
-      "icon": "devices",
-      "type": "page",
-      "page": "wittyrigs",
-      "placement": {
-        "desktop": "more",
-        "phone": "more",
-        "tablet": "more",
-        "tv": "more",
-        "web": "more"
-      }
-    }
-  ],
   "pages": [
     {
       "id": "wittyrigs",
