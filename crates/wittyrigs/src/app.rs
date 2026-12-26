@@ -11,6 +11,7 @@
 
 use crate::{
     fail::{Fail, Res},
+    rigs::FoundView,
     store::{Rig, Store},
 };
 use serde::Serialize;
@@ -138,6 +139,10 @@ pub(crate) struct State {
     pub starter: HashMap<i64, (String, i64)>,
     pub syncing: HashMap<i64, Arc<tokio::sync::Mutex<()>>>,
     pub finding: bool,
+    /// A page's search of the network is going on.
+    pub looking: bool,
+    /// What the last one found: when, beside which PCs, and what.
+    pub looked: Option<(Instant, Vec<i64>, Vec<FoundView>)>,
     pub starting: HashSet<String>,
     pub sessions: HashMap<String, Arc<Streaming>>,
 }
