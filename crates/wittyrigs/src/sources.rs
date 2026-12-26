@@ -11,14 +11,18 @@
 use crate::{
     app::App,
     library::{self, Hosts},
-    rigs::RigView,
+    rigs::{FoundView, RigView},
     settings::{Settings, Who},
     store::Rig,
     streams::{self, PlayView},
     ways::{self, Device, Target},
 };
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::{
+    collections::BTreeMap,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 use witty::{
     host::ListItemsParams,
     module::{SourceAnswer, SourceRequest},
@@ -134,7 +138,13 @@ const REFRESH_SEC: i64 = 15;
 /// And how soon after a wake-up signal, or while pairing.
 const REFRESH_SOON_SEC: i64 = 4;
 /// For how long after a wake-up signal it stays that soon.
-const WOKEN_FOR: std::time::Duration = std::time::Duration::from_secs(2 * 60);
+const WOKEN_FOR: Duration = Duration::from_secs(2 * 60);
+/// How long a page waits for a search of the network before it is shown without it.
+const PAGE_WAIT: Duration = Duration::from_millis(400);
+/// How long what a search found is good for.
+const LOOK_LIFE: Duration = Duration::from_secs(10);
+/// How soon a page asks again while the network is still being searched, in seconds.
+const REFRESH_LOOKING_SEC: i64 = 2;
 
 /// A page of rows, from where the request's cursor says.
 pub fn page(req: &SourceRequest, all: Vec<Row>) -> SourceAnswer {
@@ -201,8 +211,12 @@ fn rig_row(v: &RigView) -> Row {
 
 impl App {
     /// When an app should ask a source again: for the PCs' cards (the list, and one PC's "what can
-    /// be done"), every 15 seconds, and every 4 for two minutes after a wake-up or while pairing.
+    /// be done"), every 15 seconds, and every 4 for two minutes after a wake-up or while pairing; and for
+    /// the PCs on the network, every 2 while they are being looked for.
     pub fn refresh_sec(&self, source: &str, req: &SourceRequest) -> Option<i64> {
+        if source == FOUND {
+            return self.st().looking.then_some(REFRESH_LOOKING_SEC);
+        }
         let actions = source == RIG && matches!(param(req, "part").as_str(), "" | "actions");
         if !(source == RIGS || actions) {
             return None;
@@ -219,7 +233,7 @@ impl App {
     }
 
     /// The rows of a source, for this person.
-    pub async fn rows(&self, who: &Who, set: &Settings, h: &Hosts, source: &str, req: &SourceRequest) -> Vec<Row> {
+    pub async fn rows(self: &Arc<Self>, who: &Who, set: &Settings, h: &Hosts, source: &str, req: &SourceRequest) -> Vec<Row> {
         if !who.allowed() {
             return Vec::new();
         }
@@ -285,8 +299,41 @@ impl App {
         out
     }
 
-    async fn found_rows(&self, who: &Who) -> Vec<Row> {
-        let Ok(list) = self.find(who).await else { return Vec::new() };
+    /// The PCs on this network as far as they are known, and whether it is still looking. The search goes on by
+    /// itself, so no page waits for it.
+    async fn look(self: &Arc<Self>, who: &Who) -> (Vec<FoundView>, bool) {
+        let known: Vec<i64> = self.store.rigs().iter().map(|r| r.id).collect();
+        let due = {
+            let mut st = self.st();
+            // What was found before a PC was added or removed says the wrong thing about it.
+            if st.looked.as_ref().is_some_and(|(_, had, _)| *had != known) {
+                st.looked = None;
+            }
+            let due = !st.looking && st.looked.as_ref().is_none_or(|(at, ..)| at.elapsed() >= LOOK_LIFE);
+            st.looking |= due;
+            due
+        };
+        if due {
+            let (app, who) = (self.clone(), who.clone());
+            let search = tokio::spawn(async move {
+                let list = app.find(&who).await;
+                let mut st = app.st();
+                st.looking = false;
+                if let Ok(list) = list {
+                    st.looked = Some((Instant::now(), known, list));
+                }
+            });
+            drop(tokio::time::timeout(PAGE_WAIT, search).await);
+        }
+        let st = self.st();
+        (st.looked.as_ref().map_or_else(Vec::new, |(.., l)| l.clone()), st.looking)
+    }
+
+    async fn found_rows(self: &Arc<Self>, who: &Who) -> Vec<Row> {
+        let (list, looking) = self.look(who).await;
+        if looking && list.iter().all(|f| f.added) {
+            return vec![row("looking", "Looking on your network", "Gaming PCs that answer appear here.", "search")];
+        }
         list.iter()
             .filter(|f| !f.added)
             .map(|f| {
@@ -301,12 +348,7 @@ impl App {
     async fn local_rows(&self, who: &Who, h: &Hosts) -> Vec<Row> {
         let Ok(st) = self.local_state(who, h).await else { return Vec::new() };
         let op = if st.enabled { CMD_LOCAL_OFF } else { CMD_LOCAL_ON };
-        let mut switch = row(
-            "enabled",
-            "Offer this server's games",
-            "Its game-streaming host's games become a library, played like any game PC's.",
-            "settings",
-        );
+        let mut switch = row("enabled", "Offer this server's games", "They get a library, and play like any game PC's.", "settings");
         switch.insert("control".into(), json!({ "type": "switch", "value": st.enabled }));
         let mut act = json!({ "type": "command", "op": op, "item": "local", "params": {} });
         if !st.enabled {
@@ -317,21 +359,21 @@ impl App {
         }
         switch.insert("action".into(), act);
         let installed = if st.installed.is_empty() {
-            format!("Not found on this server. Install Sunshine ({}) from {}.", st.license, st.source)
+            "Not found on this server. Install it first.".to_owned()
         } else {
             "Installed on this server.".to_owned()
         };
         let mut licence = row(
             "licence",
-            &format!("Sunshine is {}", st.license),
-            "A free program from its own project, not part of WittyRigs. Its source is there.",
+            "Get Sunshine",
+            &format!("From its own project. It is free ({}), and not part of WittyRigs.", st.license),
             "info",
         );
         licence.insert("action".into(), json!({ "type": "external", "url": st.source }));
-        let mut out = vec![switch, row("installed", "Game-streaming host", &installed, "info"), licence];
+        let mut out = vec![switch, row("installed", "Sunshine", &installed, "info"), licence];
         if st.enabled {
             let running = if st.running { "Running." } else { "Not running. Start Sunshine on this server." };
-            out.push(row("running", "Game-streaming host on this server", running, "info"));
+            out.push(row("running", "Sharing games now", running, "info"));
             if let Some(v) = &st.rig {
                 out.push(rig_row(v));
             }
@@ -686,39 +728,22 @@ fn switch(name: &str, title: &str, sub: &str, icon: &str) -> Row {
 /// What adds a PC by its address.
 fn add_form() -> Vec<Row> {
     vec![
-        field(
-            "address",
-            "Address",
-            "Its name or number on your network, with a port only when it isn't the usual one. It has to answer as a game-streaming host.",
-            "devices",
-            "",
-        ),
-        field("name", "Name", "What to call it. Left empty, it keeps the name the PC gives itself.", "settings", ""),
-        switch(
-            "confirmPublic",
-            "Add it anyway if it's on the internet",
-            "An address on the internet opens the PC's streaming ports to everyone. A VPN is much safer.",
-            "warning",
-        ),
+        field("address", "Address", "Its name or number on your network, such as 192.168.1.20.", "devices", ""),
+        field("name", "Name", "Leave it empty to use the PC's own name.", "settings", ""),
+        switch("confirmPublic", "Add it anyway if it's on the internet", "That opens the PC to everyone. A VPN is much safer.", "warning"),
     ]
 }
 
 /// What pairs a streaming app with a PC, through Sunshine's own page there.
 fn device_form(rig: &Rig) -> Vec<Row> {
-    let mut password = field(
-        "password",
-        "Host password",
-        &format!("The one for the game-streaming host on {}. It is used once and never kept.", rig.name),
-        "user",
-        "",
-    );
+    let mut password = field("password", "Sunshine password", &format!("The one for Sunshine on {}.", rig.name), "user", "");
     if let Some(c) = password.get_mut("control").and_then(Value::as_object_mut) {
         c.insert("secret".into(), json!(true));
     }
     vec![
         field("pin", "PIN", "The four digits the streaming app shows.", "info", ""),
         field("device", "Name of the app's device", "Such as Living room TV. Left empty, the PC names it.", "settings", ""),
-        field("username", "Host user name", "", "user", ""),
+        field("username", "Sunshine user name", "", "user", ""),
         password,
     ]
 }

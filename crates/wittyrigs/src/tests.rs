@@ -855,13 +855,9 @@ async fn the_list_of_pcs_says_how_each_is_and_who_may_see_it() {
     assert_eq!((&rows[0]["trailing"], &rows[0]["kind"]), (&json!("Ready"), &json!("view")));
     assert_eq!(rows[0]["route"], format!("/library/{lib}"));
     // The labels for each state.
-    for (state, label) in [
-        ("busy", "Playing"),
-        ("asleep", "Asleep"),
-        ("no-sunshine", "Host off"),
-        ("not-paired", "Not paired"),
-        ("error", "Needs a look"),
-    ] {
+    for (state, label) in
+        [("busy", "Playing"), ("asleep", "Asleep"), ("no-sunshine", "Host off"), ("not-paired", "Not paired"), ("error", "Needs a look")]
+    {
         seed(&r, v.id, state, (state == "busy").then_some("Space Game"));
         let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::RIGS, &none).await;
         assert_eq!(rows[0]["trailing"], label, "{state}");
@@ -1063,6 +1059,22 @@ async fn pcs_found_on_the_network_are_offered_to_administrators_alone() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_page_is_shown_while_the_network_is_still_being_searched() {
+    // It takes the connection and never answers.
+    let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = silent.local_addr().unwrap().port();
+    let found = wittycouch_gamestream::Found { name: "Slow PC".into(), address: "127.0.0.1".into(), port };
+    let r = setup_with(Tuning { found: Some(vec![found]), ..Tuning::default() }).await;
+    let none = SourceRequest::default();
+    assert_eq!(r.app.refresh_sec(sources::FOUND, &none), None, "nothing is being looked for");
+    let asked = std::time::Instant::now();
+    let rows = r.app.rows(&ADMIN, &granted(), &r.admin, sources::FOUND, &none).await;
+    assert!(asked.elapsed() < std::time::Duration::from_secs(2), "{:?}", asked.elapsed());
+    assert_eq!((rows.len(), &rows[0]["id"]), (1, &json!("looking")));
+    assert_eq!(r.app.refresh_sec(sources::FOUND, &none), Some(2), "asked again soon");
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     let pc = pc().await;
     let r = setup_with(Tuning { local_port: pc.port(), ..Tuning::default() }).await;
@@ -1074,10 +1086,8 @@ async fn this_servers_own_sunshine_is_off_until_an_administrator_says_so() {
     assert_eq!(on["action"]["op"], sources::CMD_LOCAL_ON);
     assert!(on["action"]["confirm"].as_str().unwrap().contains("GPL-3.0"));
     let installed = by_id(&rows, "installed")["subtitle"].as_str().unwrap();
-    assert!(
-        installed == "Installed on this server." || installed.starts_with("Not found on this server. Install Sunshine (GPL-3.0)"),
-        "{installed}"
-    );
+    assert!(installed == "Installed on this server." || installed == "Not found on this server. Install it first.", "{installed}");
+    assert!(by_id(&rows, "licence")["subtitle"].as_str().unwrap().contains("GPL-3.0"));
     assert!(by_id(&rows, "licence")["action"]["url"].as_str().unwrap().starts_with("https://"));
     assert!(rows.iter().all(|x| x["id"] != "running"), "nothing about a running one while it is off");
     // Nobody else is told anything.

@@ -5,7 +5,7 @@ What changed in WittyRigs, newest first. What changed before it had a repository
 
 ## Unreleased
 
-- **Game PCs says what it is for**, and its settings are in groups in plain words, with Automatic for the picture's size and rate.
+- **Game PCs says what it is for**, is shown at once while your network is still being searched, and its settings are in groups in plain words, with Automatic for the picture's size and rate.
 - **Game PCs is in Settings**, and no longer in the main menu. The games on them are in their libraries as before.
 - **Back no longer drops you out of a game.** The app's Back, a remote's Back and Esc open the game menu, and close it again. While a game is starting, they cancel the start.
 - **The game menu works with a controller and a remote**, and opening it frees the mouse. From WittyCouch's player.
