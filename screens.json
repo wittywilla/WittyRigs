@@ -420,11 +420,18 @@
       "description": "Game PCs on every app: the gaming PCs this profile can see, and for an administrator the PCs on the network to add, adding one by its address, and this server's own game-streaming host.",
       "sections": [
         {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "A game PC is a gaming computer that sends its games to your other screens. Each one added here gets a library of its games."
+          }
+        },
+        {
           "id": "rigs",
           "component": "List",
           "props": {
             "empty": "message",
-            "emptyText": "No game PCs here yet. An administrator adds a gaming PC running a game-streaming host; its games become a library.",
+            "emptyText": "No game PCs here yet. An administrator can add one.",
             "focusable": true,
             "title": ""
           },
@@ -437,9 +444,9 @@
           "component": "List",
           "props": {
             "empty": "message",
-            "emptyText": "No other PC on this network answers as a game-streaming host. Start the host on the PC, or add it by its address in a browser.",
+            "emptyText": "No gaming PC answered. It has to be on, with Sunshine running: a free program that shares its games.",
             "focusable": true,
-            "title": "On your network"
+            "title": "Found on your network"
           },
           "source": {
             "type": "wittyrigs.found"
@@ -452,7 +459,7 @@
           "id": "more",
           "component": "List",
           "props": {
-            "title": "This server"
+            "title": "Other ways to add one"
           },
           "when": {
             "admin": true
@@ -464,7 +471,7 @@
               "props": {
                 "icon": "plus",
                 "title": "Add a PC by its address",
-                "subtitle": "For one that isn't found above, or is away from this network.",
+                "subtitle": "When it isn't found above.",
                 "to": "/page/wittyrigs-add"
               }
             },
@@ -473,8 +480,8 @@
               "component": "ListItem",
               "props": {
                 "icon": "settings",
-                "title": "This server's own game-streaming host",
-                "subtitle": "Offer the games of a game-streaming host on this server's own hardware",
+                "title": "The games on this server",
+                "subtitle": "When this server's own computer has games.",
                 "to": "/page/wittyrigs-local"
               }
             }
@@ -680,11 +687,18 @@
     {
       "id": "wittyrigs-local",
       "kind": "custom",
-      "title": "This server's game-streaming host",
+      "title": "The games on this server",
       "icon": "settings",
       "scope": "wittyrigs",
       "description": "For an administrator: offer the game-streaming host installed on this server as a game PC.",
       "sections": [
+        {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "If this server's own computer has games, it can offer them like any game PC. It needs Sunshine for that: a free program, which you install on it yourself."
+          }
+        },
         {
           "id": "local",
           "component": "List",
@@ -702,11 +716,14 @@
           }
         },
         {
-          "id": "info",
+          "id": "others",
           "component": "Notice",
           "props": {
-            "text": "Sunshine is a separate free program (GPL-3.0). WittyRigs doesn't include it: it only looks for it, and offers its games when you ask.",
+            "text": "Only administrators can change this.",
             "tone": "info"
+          },
+          "when": {
+            "admin": false
           }
         }
       ]
@@ -951,14 +968,17 @@
           "id": "intro",
           "component": "Text",
           "props": {
-            "text": "Type the address of a PC that runs a game-streaming host. It has to answer, and it is given a library here for its games. Pair it afterwards from its page."
+            "text": "The PC has to be on, with Sunshine running: a free program that shares its games. Its games get a library here. Pair it afterwards, from that library."
+          },
+          "when": {
+            "admin": true
           }
         },
         {
           "id": "form",
           "component": "Form",
           "props": {
-            "title": "Settings",
+            "title": "The PC",
             "op": "wittyrigs:rig.new",
             "submitLabel": "Add"
           },
@@ -1000,14 +1020,17 @@
           "id": "intro",
           "component": "Text",
           "props": {
-            "text": "Its name here, where this server finds it, and where a streaming app reaches it from away from home. Without an address for away, a person away from home is told to join your private network first."
+            "text": "What this PC is called, and where it is found."
+          },
+          "when": {
+            "admin": true
           }
         },
         {
           "id": "form",
           "component": "Form",
           "props": {
-            "title": "Settings",
+            "title": "This PC",
             "op": "wittyrigs:rig.update",
             "submitLabel": "Save",
             "item": "$item"
@@ -1051,14 +1074,17 @@
           "id": "intro",
           "component": "Text",
           "props": {
-            "text": "Open Moonlight on the device and choose this PC: it shows a PIN. Type it here with the host's own login for that PC, and the app is paired without typing the PIN on the PC. The password is used once and never kept."
+            "text": "Open Moonlight on the device and choose this PC: it shows a PIN. Type the PIN here, with the user name and password of Sunshine on that PC. The password is used once and never kept."
+          },
+          "when": {
+            "admin": true
           }
         },
         {
           "id": "form",
           "component": "Form",
           "props": {
-            "title": "Settings",
+            "title": "The app and the PC",
             "op": "wittyrigs:rig.device",
             "submitLabel": "Pair",
             "item": "$item"
