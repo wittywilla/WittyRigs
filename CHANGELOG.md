@@ -5,6 +5,7 @@ What changed in WittyRigs, newest first. What changed before it had a repository
 
 ## Unreleased
 
+- **Game PCs is in Settings**, and no longer in the main menu. The games on them are in their libraries as before.
 - **Back no longer drops you out of a game.** The app's Back, a remote's Back and Esc open the game menu, and close it again. While a game is starting, they cancel the start.
 - **The game menu works with a controller and a remote**, and opening it frees the mouse. From WittyCouch's player.
 - **A library's games can be sorted** by name or by when they were added, either way round.

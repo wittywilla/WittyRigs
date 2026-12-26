@@ -144,7 +144,7 @@
     ],
     "menus": [
       {
-        "id": "wittyrigs",
+        "id": "wittyrigs-pcs",
         "menu": "account",
         "label": "Game PCs",
         "icon": "devices",
