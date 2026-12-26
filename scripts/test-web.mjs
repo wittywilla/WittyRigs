@@ -130,10 +130,10 @@ test('the play settings are each person\'s own, and the page keeps them with the
   const settings = JSON.parse(read('settings.json'))
   for (const k of ['playHeight', 'playFrameRate', 'playBitrate']) {
     assert.equal(settings.properties[k]['x-witty-scope'], 'person', k)
-    assert.equal(settings.properties[k].default, undefined, `${k}: unset until chosen, so the device's own default holds`)
+    assert.ok(!settings.properties[k].default, `${k}: not chosen (none, or 0 for Automatic) until someone does, so the device's own default holds`)
   }
-  assert.deepEqual(settings.properties.playHeight.oneOf.map((o) => o.const), [720, 1080, 1440, 2160])
-  assert.deepEqual(settings.properties.playFrameRate.oneOf.map((o) => o.const), [30, 60, 90, 120])
+  assert.deepEqual(settings.properties.playHeight.oneOf.map((o) => o.const), [0, 720, 1080, 1440, 2160])
+  assert.deepEqual(settings.properties.playFrameRate.oneOf.map((o) => o.const), [0, 30, 60, 90, 120])
   assert.deepEqual([settings.properties.playBitrate.minimum, settings.properties.playBitrate.maximum], [2000, 150000])
   // How the player keeps them is the shared player's, and tested with it (WittyCouch's test-web.mjs).
 })
